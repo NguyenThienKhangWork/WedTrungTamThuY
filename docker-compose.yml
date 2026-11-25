@@ -32,7 +32,7 @@ services:
       MYSQL_USER: pawnest_user
       MYSQL_PASSWORD: pawnest_pass
     ports:
-      - "3306:3306"
+      - "33066:3306"
     volumes:
       - pawnest_mysql_data:/var/lib/mysql
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
