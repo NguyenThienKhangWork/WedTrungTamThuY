@@ -3,145 +3,168 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
+skinparam TitleFontColor #E86A10
 skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
-skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
+  BackgroundColor #FFFFFF
+  BorderColor #1a3d1a
+  HeaderBackgroundColor #EFFDF0
 }
 skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
+  BackgroundColor #FAFFF9
+  BorderColor #1a3d1a
 }
-skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
-}
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ lớp – Tầng xử lý PHP (includes, api, repository)
+
+title Sơ đồ lớp – Kiến trúc MVC & Repository (PHP 8.2)
 hide empty members
-package "includes" {
+
+package "config & includes" {
   class Database {
-    - pdo : PDO
+    - instance : PDO
     + getConnection() : PDO
   }
   class Auth {
     + login(username, password) : bool
     + logout()
-    + requireRole(roles)
+    + check() : bool
+    + requireRole(allowedRoles)
     + csrfToken() : string
     + verifyCsrf(token) : bool
   }
   class Validator {
     + required(value) : bool
     + phone(value) : bool
+    + email(value) : bool
     + futureDate(value) : bool
-    + escape(text) : string
   }
-  class Mailer {
-    + send(to, subject, body) : bool
+  class Functions <<helper>> {
+    + e(value) : string
+    + format_currency(amount) : string
+    + csrf_token() : string
+    + verify_csrf(token) : bool
   }
 }
+
+package "models" {
+  class Service
+  class Appointment
+  class Product
+  class Review
+  class User
+}
+
 package "repository" {
   class ServiceRepository {
     + findActive() : array
+    + findAll() : array
+    + findById(id, activeOnly) : ?array
+    + findByIds(ids) : array
+    + findByNames(names) : array
+    + defaultImageFor(name, isPackage) : string
+  }
+  class AppointmentRepository {
+    + createWithSummary(data) : array
+    + create(data) : int
+    + findAll(status) : array
+    + updateStatus(id, status) : bool
   }
   class SlotRepository {
     + freeSlots(date, serviceId) : array
   }
-  class AppointmentRepository {
+  class DiscountRepository {
+    + findAll(search, appliesTo) : array
+    + findByCode(code, forUpdate) : ?array
+    + validateAndCalculate(code, amount, context, forUpdate) : array
+    + incrementUsage(id) : bool
     + create(data) : int
-    + updateStatus(id, status)
-    + reschedule(id, newStart)
-    + findByStatus(status) : array
+    + update(id, data) : bool
+    + toggleActive(id) : bool
+    + delete(id) : bool
+  }
+  class ProductRepository {
+    + findAll(cat, lowStock, search, activeOnly) : array
+    + findById(id) : ?array
+    + findCriticalLowStock() : array
+    + getStats() : array
+    + create(data) : int
+    + update(id, data) : bool
+    + delete(id) : bool
+    + adjustStock(productId, type, qty, note, by) : bool
+    + getLogs(productId, limit) : array
   }
   class CustomerRepository {
-    + findOrCreate(data) : int
-  }
-  class PetRepository {
-    + findOrCreate(customerId, data) : int
+    + findById(customerId) : ?array
+    + updateProfile(customerId, data) : bool
+    + changePassword(customerId, curr, new) : bool
+    + getPets(customerId) : array
+    + createPet(customerId, data) : int
+    + updatePet(customerId, petId, data) : bool
+    + deletePet(customerId, petId) : bool
+    + getAppointments(customerId) : array
+    + cancelAppointment(customerId, appId) : bool
+    + submitReview(customerId, appId, rating, content) : int
+    + getShopOrders(phone, customerId) : array
+    + getActivePromos() : array
   }
   class ReviewRepository {
-    + create(data)
     + findApproved() : array
-    + setStatus(id, status)
+    + create(appointmentId, rating, content) : int
   }
-}
-package "api" {
-  class ServicesApi
-  class SlotsApi
-  class AppointmentsApi {
-    + handlePost()
-  }
-  class ReviewsApi
-}
-package "admin" {
-  class AdminAppointments
-  class AdminServices
-  class AdminReviews
 }
 
-ServicesApi ..> ServiceRepository
-SlotsApi ..> SlotRepository
-AppointmentsApi ..> Validator
-AppointmentsApi ..> Auth : CSRF
-AppointmentsApi ..> CustomerRepository
-AppointmentsApi ..> PetRepository
-AppointmentsApi ..> AppointmentRepository
-AppointmentsApi ..> Mailer
-ReviewsApi ..> ReviewRepository
-ReviewsApi ..> Validator
-AdminAppointments ..> Auth
-AdminAppointments ..> AppointmentRepository
-AdminAppointments ..> Mailer
-AdminServices ..> Auth
-AdminServices ..> ServiceRepository
-AdminReviews ..> Auth
-AdminReviews ..> ReviewRepository
+package "controllers" {
+  class AppointmentController {
+    + handleApiRequest()
+    + handleSlotsRequest()
+    + listAppointments(status) : array
+    + updateStatus(id, status) : bool
+  }
+  class ServiceController {
+    + handleApiRequest()
+    + getAllActive() : array
+  }
+  class ShopController {
+    + handleOrderApiRequest()
+    + getProducts(cat, low, search) : array
+    + getCriticalAlerts() : array
+    + getStats() : array
+  }
+  class AuthController {
+    + handleCustomerApiRequest()
+    + adminLogin(username, password) : ?array
+    + adminLogout()
+  }
+  class ReviewController {
+    + handleApiRequest()
+    + getApprovedReviews() : array
+  }
+  class AIController {
+    + handleChatRequest()
+  }
+}
+
+AppointmentController --> AppointmentRepository
+AppointmentController --> ServiceRepository
+AppointmentController --> SlotRepository
+AppointmentController --> Validator
+AppointmentRepository --> ServiceRepository
+AppointmentRepository --> DiscountRepository
+
+ServiceController --> ServiceRepository
+ShopController --> ProductRepository
+ShopController --> DiscountRepository
+ShopController --> Validator
+ReviewController --> ReviewRepository
+AuthController --> Validator
+
 ServiceRepository ..> Database
-SlotRepository ..> Database
 AppointmentRepository ..> Database
+SlotRepository ..> Database
+DiscountRepository ..> Database
+ProductRepository ..> Database
 CustomerRepository ..> Database
-PetRepository ..> Database
 ReviewRepository ..> Database
+Auth ..> Database
+AuthController ..> Database
 @enduml

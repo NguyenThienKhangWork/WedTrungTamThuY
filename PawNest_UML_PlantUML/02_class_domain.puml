@@ -3,63 +3,18 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
+skinparam TitleFontColor #E86A10
 skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
+  BackgroundColor #FFFFFF
+  BorderColor #1a3d1a
+  HeaderBackgroundColor #EFFDF0
 }
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
-skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
-}
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
-}
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ lớp – Miền nghiệp vụ (Domain)
+
+title Sơ đồ lớp – Miền nghiệp vụ (Domain Model PawNest & CozyPaws)
 hide empty members
+
 enum AppointmentStatus {
   PENDING
   CONFIRMED
@@ -67,15 +22,33 @@ enum AppointmentStatus {
   CANCELLED
   NO_SHOW
 }
+enum PaymentMethod {
+  AT_STORE
+  BANK_TRANSFER
+}
+enum PaymentStatus {
+  PENDING
+  PAID
+}
+enum ProductCategory {
+  MEDICINE
+  FOOD
+  SUPPLY
+  ACCESSORY
+}
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+enum DiscountScope {
+  ALL
+  SERVICE
+  PRODUCT
+}
 enum ReviewStatus {
   PENDING
   APPROVED
   HIDDEN
-}
-enum StaffRole {
-  DOCTOR
-  GROOMER
-  RECEPTIONIST
 }
 enum UserRole {
   ADMIN
@@ -88,98 +61,188 @@ class Customer {
   - fullName : string
   - phone : string
   - email : string
+  - passwordHash : string
   - address : string
+  - isActive : bool
   - consentAt : datetime
+  - createdAt : datetime
   + register()
-  + bookAppointment()
-  + deleteMyData()
+  + login()
+  + updateProfile()
+  + changePassword()
 }
+
 class Pet {
   - id : int
+  - customerId : int
   - name : string
   - species : string
   - breed : string
   - birthDate : date
-  - weightKg : float
-  - note : string
+  - weightKg : decimal
+  - note : text
 }
+
 class Service {
   - id : int
   - name : string
-  - description : string
+  - description : text
+  - image : string
   - durationMin : int
   - price : decimal
   - isPackage : bool
   - isActive : bool
-  + calcPrice(weightKg) : decimal
 }
+
 class Staff {
   - id : int
   - fullName : string
-  - role : StaffRole
+  - role : string
   - specialty : string
   - photo : string
   - isActive : bool
-  + isFree(startAt, endAt) : bool
 }
+
 class Appointment {
   - id : int
   - startAt : datetime
   - endAt : datetime
   - status : AppointmentStatus
-  - note : string
-  - source : string
+  - paymentMethod : PaymentMethod
+  - paymentStatus : PaymentStatus
+  - subtotalPrice : decimal
+  - discountCode : string
+  - discountAmount : decimal
+  - totalPrice : decimal
+  - note : text
   + confirm()
-  + reschedule(newStart)
   + cancel()
   + complete()
-  + markNoShow()
+  + markPaid()
 }
+
+class AppointmentServiceItem {
+  - id : int
+  - appointmentId : int
+  - serviceId : int
+  - serviceName : string
+  - price : decimal
+  - durationMin : int
+}
+
+class DiscountCode {
+  - id : int
+  - code : string
+  - description : string
+  - discountType : DiscountType
+  - discountValue : decimal
+  - maxDiscount : decimal
+  - minOrderAmount : decimal
+  - appliesTo : DiscountScope
+  - usageLimit : int
+  - usedCount : int
+  - startsAt : datetime
+  - expiresAt : datetime
+  - isActive : bool
+  + validateAndCalc(amount, scope) : array
+}
+
+class Product {
+  - id : int
+  - sku : string
+  - name : string
+  - category : ProductCategory
+  - price : decimal
+  - costPrice : decimal
+  - stockQuantity : int
+  - minStock : int
+  - unit : string
+  - image : string
+  - isCritical : bool
+  - status : string
+}
+
+class InventoryLog {
+  - id : int
+  - productId : int
+  - userId : int
+  - changeType : string
+  - quantity : int
+  - stockBefore : int
+  - stockAfter : int
+  - note : string
+  - createdBy : string
+}
+
+class ShopOrder {
+  - id : int
+  - orderCode : string
+  - customerId : int
+  - discountId : int
+  - customerName : string
+  - customerPhone : string
+  - subtotalAmount : decimal
+  - discountCode : string
+  - discountAmount : decimal
+  - totalAmount : decimal
+  - paymentMethod : PaymentMethod
+  - paymentStatus : PaymentStatus
+  - orderStatus : string
+}
+
+class ShopOrderItem {
+  - id : int
+  - orderId : int
+  - productId : int
+  - productName : string
+  - quantity : int
+  - unitPrice : decimal
+  - lineTotal : decimal
+}
+
 class Review {
   - id : int
   - rating : int
-  - content : string
+  - content : text
   - status : ReviewStatus
   + approve()
   + hide()
 }
+
 class GalleryItem {
   - id : int
   - imageBefore : string
   - imageAfter : string
+  - caption : string
   - hasConsent : bool
   - isVisible : bool
 }
+
 class User {
   - id : int
+  - staffId : int
   - username : string
-  - passwordHash : string
+  - fullName : string
+  - email : string
   - role : UserRole
+  - isActive : bool
   - lastLoginAt : datetime
-  + login()
-  + logout()
-  + hasRole(role) : bool
-}
-class Notification {
-  - id : int
-  - channel : string
-  - type : string
-  - sentAt : datetime
-  - status : string
-  + send()
 }
 
-Customer "1" --> "0..*" Pet : nuôi
-Customer "1" --> "0..*" Appointment : đặt
+Customer "1" --> "0..*" Pet : sở hữu
+Customer "1" --> "0..*" Appointment : đặt lịch
+Customer "0..1" --> "0..*" ShopOrder : đặt mua
 Pet "1" --> "0..*" Appointment : được chăm sóc
-Service "1" --> "0..*" Appointment : thuộc về
-Staff "1" --> "0..*" Appointment : thực hiện
-Appointment "1" --> "0..1" Review : nhận
-Appointment "1" --> "0..*" Notification : phát sinh
+Staff "1" --> "0..*" Appointment : phụ trách
+Appointment "1" *-- "1..*" AppointmentServiceItem : gồm các dịch vụ
+Service "1" --> "0..*" AppointmentServiceItem : chi tiết
+DiscountCode "0..1" <-- "0..*" Appointment : áp dụng
+DiscountCode "0..1" <-- "0..*" ShopOrder : áp dụng
+ShopOrder "1" *-- "1..*" ShopOrderItem : gồm sản phẩm
+Product "1" --> "0..*" ShopOrderItem : chi tiết đơn
+Product "1" --> "0..*" InventoryLog : ghi nhật ký kho
+User "0..1" --> "0..*" InventoryLog : thực hiện
+Appointment "1" --> "0..1" Review : nhận đánh giá
 Pet "1" --> "0..*" GalleryItem : có ảnh
-User "0..1" -- "0..1" Staff : tài khoản của
-Appointment ..> AppointmentStatus
-Review ..> ReviewStatus
-Staff ..> StaffRole
-User ..> UserRole
+Staff "0..1" -- "0..*" User : tài khoản quản trị
 @enduml

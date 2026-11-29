@@ -1,76 +1,36 @@
 @startuml 04_er_mysql
 skinparam defaultFontName DejaVu Sans
-skinparam defaultFontSize 12
+skinparam defaultFontSize 11
 skinparam shadowing false
-skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam roundCorner 10
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
+skinparam TitleFontColor #E86A10
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 55
 skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
+  BackgroundColor #FFFFFF
+  BorderColor #1a3d1a
+  HeaderBackgroundColor #EFFDF0
 }
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
-skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
-}
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
-}
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ ER – Cơ sở dữ liệu MySQL (pawnest_db)
+
+title Sơ đồ ER – Cơ sở dữ liệu MySQL 8 (pawnest_db – 15 bảng chuẩn 3NF)
 hide circle
-skinparam linetype polyline
+
 entity "customers" as customers {
   * id : INT <<PK>>
   --
   * full_name : VARCHAR(100)
-  * phone : VARCHAR(15)
-  email : VARCHAR(100)
+  * phone : VARCHAR(15) <<UNIQUE>>
+  email : VARCHAR(100) <<UNIQUE>>
+  password_hash : VARCHAR(255)
   address : VARCHAR(255)
   consent_at : DATETIME
-  created_at : DATETIME
+  * is_active : TINYINT(1)
+  * created_at : DATETIME
 }
+
 entity "pets" as pets {
   * id : INT <<PK>>
   --
@@ -81,17 +41,9 @@ entity "pets" as pets {
   birth_date : DATE
   weight_kg : DECIMAL(5,2)
   note : TEXT
+  * created_at : DATETIME
 }
-entity "services" as services {
-  * id : INT <<PK>>
-  --
-  * name : VARCHAR(100)
-  description : TEXT
-  * duration_min : INT
-  * price : DECIMAL(12,0)
-  * is_package : TINYINT(1)
-  * is_active : TINYINT(1)
-}
+
 entity "staff" as staff {
   * id : INT <<PK>>
   --
@@ -101,66 +53,205 @@ entity "staff" as staff {
   photo : VARCHAR(255)
   * is_active : TINYINT(1)
 }
+
+entity "users" as users {
+  * id : INT <<PK>>
+  --
+  staff_id : INT <<FK>>
+  * username : VARCHAR(50) <<UNIQUE>>
+  full_name : VARCHAR(100)
+  email : VARCHAR(100)
+  * password_hash : VARCHAR(255)
+  * role : ENUM
+  * is_active : TINYINT(1)
+  last_login_at : DATETIME
+  * created_at : DATETIME
+}
+
+entity "services" as services {
+  * id : INT <<PK>>
+  --
+  * name : VARCHAR(100)
+  description : TEXT
+  image : VARCHAR(500)
+  * duration_min : INT
+  * price : DECIMAL(12,0)
+  * is_package : TINYINT(1)
+  * is_active : TINYINT(1)
+  * created_at : DATETIME
+}
+
+entity "discount_codes" as discounts {
+  * id : INT <<PK>>
+  --
+  * code : VARCHAR(40) <<UNIQUE>>
+  description : VARCHAR(255)
+  * discount_type : ENUM
+  * discount_value : DECIMAL(12,2)
+  max_discount : DECIMAL(12,0)
+  * min_order_amount : DECIMAL(12,0)
+  * applies_to : ENUM
+  usage_limit : INT
+  * used_count : INT
+  starts_at : DATETIME
+  expires_at : DATETIME
+  * is_active : TINYINT(1)
+  * created_at : DATETIME
+}
+
 entity "appointments" as appointments {
   * id : INT <<PK>>
   --
   * customer_id : INT <<FK>>
   * pet_id : INT <<FK>>
-  * service_id : INT <<FK>>
   * staff_id : INT <<FK>>
+  discount_id : INT <<FK>>
   * start_at : DATETIME
   * end_at : DATETIME
   * status : ENUM
+  * payment_method : ENUM
+  * payment_status : ENUM
+  payment_ref : VARCHAR(50)
+  * subtotal_price : DECIMAL(12,0)
+  discount_code : VARCHAR(40)
+  * discount_amount : DECIMAL(12,0)
+  * total_price : DECIMAL(12,0)
   note : TEXT
-  source : VARCHAR(20)
-  created_at : DATETIME
-  ..
-  UNIQUE (staff_id, start_at)
+  * source : VARCHAR(20)
+  * created_at : DATETIME
 }
+
+entity "appointment_services" as app_services {
+  * id : INT <<PK>>
+  --
+  * appointment_id : INT <<FK, UQ>>
+  * service_id : INT <<FK, UQ>>
+  * service_name : VARCHAR(150)
+  * price : DECIMAL(12,0)
+  * duration_min : INT
+  * created_at : DATETIME
+}
+
 entity "reviews" as reviews {
   * id : INT <<PK>>
   --
-  * appointment_id : INT <<FK>> <<UNIQUE>>
-  * rating : TINYINT
+  * appointment_id : INT <<FK, UNIQUE>>
+  * rating : TINYINT <<CHECK 1..5>>
   content : TEXT
   * status : ENUM
-  created_at : DATETIME
+  * created_at : DATETIME
 }
+
 entity "gallery" as gallery {
   * id : INT <<PK>>
   --
   * pet_id : INT <<FK>>
   image_before : VARCHAR(255)
   image_after : VARCHAR(255)
+  caption : VARCHAR(255)
   * has_consent : TINYINT(1)
   * is_visible : TINYINT(1)
+  * created_at : DATETIME
 }
-entity "users" as users {
-  * id : INT <<PK>>
-  --
-  staff_id : INT <<FK>>
-  * username : VARCHAR(50) <<UNIQUE>>
-  * password_hash : VARCHAR(255)
-  * role : ENUM
-  last_login_at : DATETIME
-}
+
 entity "notifications" as notifications {
   * id : INT <<PK>>
   --
   * appointment_id : INT <<FK>>
-  * channel : VARCHAR(20)
-  * type : VARCHAR(30)
-  sent_at : DATETIME
-  * status : VARCHAR(20)
+  * channel : ENUM
+  * type : ENUM
+  recipient : VARCHAR(100)
+  message : TEXT
+  * sent_at : DATETIME
+  * status : ENUM
+}
+
+entity "products" as products {
+  * id : INT <<PK>>
+  --
+  * sku : VARCHAR(50) <<UNIQUE>>
+  * name : VARCHAR(255)
+  * category : ENUM
+  * price : DECIMAL(12,0)
+  * cost_price : DECIMAL(12,0)
+  * stock_quantity : INT
+  * min_stock : INT
+  * unit : VARCHAR(50)
+  image : VARCHAR(500)
+  description : TEXT
+  * is_critical : TINYINT(1)
+  * status : ENUM
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "inventory_logs" as inv_logs {
+  * id : INT <<PK>>
+  --
+  * product_id : INT <<FK>>
+  user_id : INT <<FK>>
+  * change_type : ENUM
+  * quantity : INT
+  * stock_before : INT
+  * stock_after : INT
+  note : VARCHAR(255)
+  * created_by : VARCHAR(100)
+  * created_at : DATETIME
+}
+
+entity "shop_orders" as shop_orders {
+  * id : INT <<PK>>
+  --
+  * order_code : VARCHAR(40) <<UNIQUE>>
+  customer_id : INT <<FK>>
+  discount_id : INT <<FK>>
+  * customer_name : VARCHAR(100)
+  * customer_phone : VARCHAR(20)
+  customer_address : VARCHAR(255)
+  * subtotal_amount : DECIMAL(12,0)
+  discount_code : VARCHAR(40)
+  * discount_amount : DECIMAL(12,0)
+  * total_amount : DECIMAL(12,0)
+  * payment_method : ENUM
+  * payment_status : ENUM
+  payment_ref : VARCHAR(50)
+  * order_status : ENUM
+  notes : TEXT
+  * created_at : DATETIME
+}
+
+entity "shop_order_items" as order_items {
+  * id : INT <<PK>>
+  --
+  * order_id : INT <<FK>>
+  * product_id : INT <<FK>>
+  * product_name : VARCHAR(255)
+  * quantity : INT
+  * unit_price : DECIMAL(12,0)
+  * line_total : DECIMAL(12,0)
 }
 
 customers ||--o{ pets : "sở hữu"
-customers ||--o{ appointments : "đặt"
+customers ||--o{ appointments : "đặt lịch"
+customers |o--o{ shop_orders : "đặt mua"
+
 pets ||--o{ appointments : "được chăm sóc"
-services ||--o{ appointments : "áp dụng"
-staff ||--o{ appointments : "thực hiện"
-appointments ||--o| reviews : "nhận"
-appointments ||--o{ notifications : "phát sinh"
-pets ||--o{ gallery : "có ảnh"
-staff |o--o| users : "có tài khoản"
+pets ||--o{ gallery : "ảnh trước/sau"
+
+staff ||--o{ appointments : "phụ trách"
+staff |o--o{ users : "tài khoản"
+
+discounts |o--o{ appointments : "áp mã"
+discounts |o--o{ shop_orders : "áp mã"
+
+appointments ||--|{ app_services : "chọn nhiều DV"
+services ||--o{ app_services : "chi tiết"
+
+appointments ||--o| reviews : "đánh giá"
+appointments ||--o{ notifications : "thông báo"
+
+shop_orders ||--|{ order_items : "gồm SP"
+products ||--o{ order_items : "thuộc đơn"
+products ||--o{ inv_logs : "nhập/xuất"
+users |o--o{ inv_logs : "thao tác"
 @enduml

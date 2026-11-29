@@ -3,104 +3,91 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
+skinparam TitleFontColor #E86A10
 skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
-}
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
+  ParticipantBackgroundColor #EFFDF0
+  ParticipantBorderColor #1a3d1a
+  LifeLineBorderColor #1a3d1a
+  ActorBackgroundColor #FFF8EE
+  ActorBorderColor #E86A10
 }
 skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
+  BackgroundColor #FFF8EE
+  BorderColor #E86A10
 }
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ tuần tự – Khách đặt lịch hẹn (AJAX + PHP + MySQL)
-autonumber
-actor "Khách" as K
-participant "Trình duyệt\n(dat-lich.php + booking.js)" as B
-participant "api/slots.php" as S
-participant "api/appointments.php" as A
-database "MySQL" as DB
-participant "PHPMailer\n(Email / Zalo)" as M
 
-K -> B : Chọn dịch vụ và ngày hẹn
+title Sơ đồ tuần tự – Khách đặt lịch nhiều dịch vụ & Mã giảm giá
+autonumber
+actor "Khách hàng" as K
+participant "Trình duyệt\n(dich-vu / dat-lich / booking.js)" as B
+participant "api/slots.php\n(AppointmentController)" as S
+participant "api/discount_validate.php\n(DiscountRepository)" as D
+participant "api/appointments.php\n(AppointmentController)" as A
+participant "AppointmentRepository" as R
+database "MySQL 8\n(pawnest_db)" as DB
+participant "VietQR\n(img.vietqr.io)" as QR
+
+K -> B : Tích chọn nhiều dịch vụ (service_ids[]) & ngày hẹn
 activate B
 B -> S : fetch GET /api/slots.php?date=&service_id=
 activate S
-S -> DB : SELECT lịch đã đặt và giờ làm việc (PDO prepared)
+S -> DB : SELECT khung giờ đã đặt (status != cancelled)
 DB --> S : danh sách giờ bận
-S --> B : JSON các khung giờ còn trống
+S --> B : JSON khung giờ còn trống & số chỗ
 deactivate S
-B --> K : Hiển thị các giờ còn trống
-K -> B : Chọn giờ, điền tên, SĐT, tên bé, loại thú cưng
-B -> B : Kiểm tra dữ liệu bằng JavaScript
-alt dữ liệu không hợp lệ
-  B --> K : Hiện lỗi ngay dưới ô nhập
-else dữ liệu hợp lệ
-  B -> A : fetch POST /api/appointments.php (kèm token CSRF)
+B --> K : Hiển thị tổng thời lượng, tạm tính & khung giờ
+
+opt Khách nhập mã giảm giá
+  K -> B : Nhập code giảm giá & bấm "Áp dụng"
+  B -> D : fetch POST /api/discount_validate.php\n{code, amount, context: 'service'}
+  activate D
+  D -> DB : SELECT * FROM discount_codes WHERE code = ?
+  DB --> D : thông tin voucher
+  D --> B : JSON (discount_amount, final_amount) hoặc lỗi 400
+  deactivate D
+end
+
+K -> B : Điền thông tin bé, chủ nuôi, chọn thanh toán & Gửi
+B -> B : Kiểm tra SĐT 10 số, >= 1 dịch vụ (JS)
+alt Dữ liệu không hợp lệ
+  B --> K : Hiển thị cảnh báo lỗi trên form
+else Hợp lệ
+  B -> A : fetch POST /api/appointments.php\n{service_ids[], discount_code, payment_method, ...}
   activate A
-  A -> A : Kiểm tra lại dữ liệu, CSRF, giới hạn tần suất
-  A -> DB : BEGIN
-  A -> DB : Tìm hoặc tạo customers và pets
-  A -> DB : Chọn nhân sự còn trống
-  A -> DB : INSERT appointments (status = pending)
-  alt trùng UNIQUE (staff_id, start_at)
-    DB --> A : lỗi duplicate key
-    A -> DB : ROLLBACK
-    A --> B : 409 Khung giờ đã có người đặt
-    B --> K : Báo chọn giờ khác
-  else lưu thành công
-    DB --> A : id lịch hẹn
-    A -> DB : COMMIT
-    A -> M : Gửi tin xác nhận đã nhận lịch
-    M --> A : Kết quả gửi (ghi vào notifications)
-    A --> B : 201 Created + thông tin lịch hẹn
-    deactivate A
-    B --> K : Hiện xác nhận: tên bé, dịch vụ, giờ, ngày DD/MM/YYYY
+  A -> DB : ServiceRepository::findByIds(service_ids)
+  A -> R : createWithSummary(data)
+  activate R
+  R -> DB : BEGIN TRANSACTION
+  R -> DB : Tìm/tạo customers & pets
+  opt Có discount_code
+    R -> DB : SELECT ... FROM discount_codes FOR UPDATE
+    alt Mã hết lượt / không đủ điều kiện
+      R -> DB : ROLLBACK
+      R --> A : throw InvalidArgumentException
+      A --> B : 400 Bad Request
+      B --> K : Thông báo lỗi mã giảm giá
+    end
+  end
+  R -> DB : Chọn staff khả dụng tại start_at
+  R -> DB : INSERT appointments (discount_id, subtotal, total_price)
+  loop Với từng dịch vụ đã chọn
+    R -> DB : INSERT appointment_services
+  end
+  opt Đã áp mã giảm giá
+    R -> DB : UPDATE discount_codes SET used_count = used_count + 1
+  end
+  R -> DB : INSERT notifications (channel='zalo', type='confirm')
+  R -> DB : COMMIT
+  R --> A : {appointment_id, total_price, total_duration}
+  deactivate R
+  A --> B : 201 Created + dữ liệu VietQR (đúng total_price)
+  deactivate A
+  B --> K : Hiện thông báo thành công (#appointment_id)
+  opt payment_method == 'bank_transfer'
+    B -> QR : Tải ảnh QR theo amount sau giảm giá
+    QR --> K : Hiển thị Modal Quét mã VietQR
   end
 end
 deactivate B

@@ -1,12 +1,16 @@
 -- ==========================================================
--- PawNest & CozyPaws Database Schema
--- Thiết kế theo đặc tả mục 5.3 và Sơ đồ ER 04_er_mysql.puml
+-- PawNest & CozyPaws Database Schema (Normalized 3NF - 15 Tables)
+-- Đồng bộ hoàn chỉnh với Sơ đồ ER (04_er_mysql.puml)
 -- Engine: InnoDB, Charset: utf8mb4_unicode_ci
 -- ==========================================================
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
 
-CREATE DATABASE IF NOT EXISTS pawnest_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS pawnest_db
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
 USE pawnest_db;
-
 -- 1. Bảng Khách hàng (customers)
 CREATE TABLE IF NOT EXISTS customers (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -17,10 +21,11 @@ CREATE TABLE IF NOT EXISTS customers (
     address VARCHAR(255) NULL,
     consent_at DATETIME NULL,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_phone (phone)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_customers_phone (phone),
+    UNIQUE KEY uq_customers_email (email),
+    INDEX idx_customers_active (is_active)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 -- 2. Bảng Thú cưng (pets)
 CREATE TABLE IF NOT EXISTS pets (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -29,172 +34,63 @@ CREATE TABLE IF NOT EXISTS pets (
     species VARCHAR(30) NOT NULL,
     breed VARCHAR(60) NULL,
     birth_date DATE NULL,
-    weight_kg DECIMAL(5,2) NULL,
+    weight_kg DECIMAL(5, 2) NULL,
     note TEXT NULL,
-    FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
-    INDEX idx_customer (customer_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 3. Bảng Dịch vụ & Gói chăm sóc (services)
-CREATE TABLE IF NOT EXISTS services (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    description TEXT NULL,
-    image VARCHAR(500) NULL,
-    duration_min INT NOT NULL DEFAULT 60,
-    price DECIMAL(12,0) NOT NULL,
-    is_package TINYINT(1) NOT NULL DEFAULT 0,
-    is_active TINYINT(1) NOT NULL DEFAULT 1
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 4. Bảng Nhân sự (staff)
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_pets_customer (customer_id),
+    CONSTRAINT fk_pets_customer
+        FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+-- 3. Bảng Nhân sự chuyên môn (staff)
 CREATE TABLE IF NOT EXISTS staff (
     id INT AUTO_INCREMENT PRIMARY KEY,
     full_name VARCHAR(100) NOT NULL,
     role ENUM('doctor', 'groomer', 'receptionist') NOT NULL,
     specialty VARCHAR(100) NULL,
     photo VARCHAR(255) NULL,
-    is_active TINYINT(1) NOT NULL DEFAULT 1
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    INDEX idx_staff_active_role (is_active, role)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 5. Bảng Lịch hẹn (appointments)
-CREATE TABLE IF NOT EXISTS appointments (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    customer_id INT NOT NULL,
-    pet_id INT NOT NULL,
-    service_id INT NOT NULL,
-    staff_id INT NOT NULL,
-    start_at DATETIME NOT NULL,
-    end_at DATETIME NOT NULL,
-    status ENUM('pending', 'confirmed', 'done', 'cancelled', 'no_show') NOT NULL DEFAULT 'pending',
-    payment_method ENUM('at_store', 'bank_transfer') NOT NULL DEFAULT 'at_store',
-    payment_status ENUM('pending', 'paid') NOT NULL DEFAULT 'pending',
-    owner_name_direct VARCHAR(100) NULL,
-    phone_direct VARCHAR(20) NULL,
-    pet_name_direct VARCHAR(80) NULL,
-    service_name_direct VARCHAR(500) NULL,
-    note TEXT NULL,
-    source VARCHAR(20) DEFAULT 'web',
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    subtotal_price DECIMAL(12,0) NOT NULL DEFAULT 0,
-    discount_code VARCHAR(40) NULL,
-    discount_amount DECIMAL(12,0) NOT NULL DEFAULT 0,
-    total_price DECIMAL(12,0) NOT NULL DEFAULT 0,
-    FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
-    FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE,
-    FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE RESTRICT,
-    FOREIGN KEY (staff_id) REFERENCES staff(id) ON DELETE RESTRICT,
-    UNIQUE KEY uq_staff_slot (staff_id, start_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 5b. Bảng Chi tiết nhiều dịch vụ trong 1 lịch hẹn (appointment_services)
-CREATE TABLE IF NOT EXISTS appointment_services (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    appointment_id INT NOT NULL,
-    service_id INT NOT NULL,
-    service_name VARCHAR(150) NOT NULL,
-    price DECIMAL(12,0) NOT NULL DEFAULT 0,
-    duration_min INT NOT NULL DEFAULT 60,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_appointment (appointment_id),
-    INDEX idx_service (service_id),
-    FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE,
-    FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 6. Bảng Đánh giá (reviews)
-CREATE TABLE IF NOT EXISTS reviews (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    appointment_id INT NOT NULL UNIQUE,
-    rating TINYINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
-    content TEXT NULL,
-    status ENUM('pending', 'approved', 'hidden') NOT NULL DEFAULT 'approved',
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 7. Bảng Thư viện ảnh bé cưng (gallery)
-CREATE TABLE IF NOT EXISTS gallery (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    pet_id INT NOT NULL,
-    image_before VARCHAR(255) NULL,
-    image_after VARCHAR(255) NULL,
-    has_consent TINYINT(1) NOT NULL DEFAULT 1,
-    is_visible TINYINT(1) NOT NULL DEFAULT 1,
-    FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 8. Bảng Tài khoản quản trị nội bộ (users)
+-- 4. Bảng Tài khoản quản trị nội bộ (users)
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     staff_id INT NULL,
-    username VARCHAR(50) NOT NULL UNIQUE,
+    username VARCHAR(50) NOT NULL,
     full_name VARCHAR(100) NULL,
     email VARCHAR(100) NULL,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('admin', 'receptionist', 'staff') NOT NULL DEFAULT 'receptionist',
     is_active TINYINT(1) NOT NULL DEFAULT 1,
     last_login_at DATETIME NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (staff_id) REFERENCES staff(id) ON DELETE SET NULL
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_users_username (username),
+    INDEX idx_users_staff (staff_id),
+    INDEX idx_users_role_active (role, is_active),
+    CONSTRAINT fk_users_staff
+        FOREIGN KEY (staff_id) REFERENCES staff(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 9. Bảng Thông báo (notifications)
-CREATE TABLE IF NOT EXISTS notifications (
+-- 5. Bảng Dịch vụ & Gói chăm sóc (services)
+CREATE TABLE IF NOT EXISTS services (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    appointment_id INT NOT NULL,
-    channel VARCHAR(20) NOT NULL, -- email, sms, zalo
-    type VARCHAR(30) NOT NULL,    -- confirm, reminder_24h, reminder_2h
-    sent_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    status VARCHAR(20) NOT NULL DEFAULT 'sent',
-    FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 10. Bảng Hàng hóa & Dược thú y (products)
-CREATE TABLE IF NOT EXISTS products (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    sku VARCHAR(50) NOT NULL UNIQUE,
-    name VARCHAR(255) NOT NULL,
-    category ENUM('medicine', 'food', 'supply', 'accessory') NOT NULL DEFAULT 'food',
-    price DECIMAL(12,2) NOT NULL DEFAULT 0.00,
-    cost_price DECIMAL(12,2) NOT NULL DEFAULT 0.00,
-    stock_quantity INT NOT NULL DEFAULT 0,
-    min_stock INT NOT NULL DEFAULT 5,
-    unit VARCHAR(50) NOT NULL DEFAULT 'Hộp',
-    image VARCHAR(500) NULL,
+    name VARCHAR(100) NOT NULL,
     description TEXT NULL,
-    is_critical TINYINT(1) NOT NULL DEFAULT 0,
-    status ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_category (category),
-    INDEX idx_stock (stock_quantity),
-    INDEX idx_critical (is_critical)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 11. Bảng Nhật ký nhập xuất kho (inventory_logs)
-CREATE TABLE IF NOT EXISTS inventory_logs (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    product_id INT NOT NULL,
-    change_type ENUM('import', 'export', 'sale', 'adjustment') NOT NULL,
-    quantity INT NOT NULL,
-    stock_before INT NOT NULL,
-    stock_after INT NOT NULL,
-    note VARCHAR(255) NULL,
-    created_by VARCHAR(100) DEFAULT 'Bác sĩ Khang',
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_product_id (product_id),
-    INDEX idx_created_at (created_at),
-    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 12. Bảng Mã giảm giá (discount_codes)
+    image VARCHAR(500) NULL,
+    duration_min INT NOT NULL DEFAULT 60,
+    price DECIMAL(12, 0) NOT NULL,
+    is_package TINYINT(1) NOT NULL DEFAULT 0,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_services_active (is_active, is_package)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+-- 6. Bảng Mã giảm giá / Voucher (discount_codes)
 CREATE TABLE IF NOT EXISTS discount_codes (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    code VARCHAR(40) NOT NULL UNIQUE,
+    code VARCHAR(40) NOT NULL,
     description VARCHAR(255) NULL,
     discount_type ENUM('percent', 'fixed') NOT NULL DEFAULT 'percent',
-    discount_value DECIMAL(12,2) NOT NULL DEFAULT 0,
+    discount_value DECIMAL(12,2) NOT NULL DEFAULT 0.00,
     max_discount DECIMAL(12,0) NULL,
     min_order_amount DECIMAL(12,0) NOT NULL DEFAULT 0,
     applies_to ENUM('all', 'service', 'product') NOT NULL DEFAULT 'all',
@@ -203,29 +99,192 @@ CREATE TABLE IF NOT EXISTS discount_codes (
     starts_at DATETIME NULL,
     expires_at DATETIME NULL,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_code (code),
-    INDEX idx_active (is_active)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 13. Bảng Đơn hàng cửa hàng (shop_orders)
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_discount_code (code),
+    INDEX idx_discount_active_scope (is_active, applies_to)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+-- 7. Bảng Lịch hẹn Khám & Spa (appointments - Chuẩn hóa 3NF)
+CREATE TABLE IF NOT EXISTS appointments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    pet_id INT NOT NULL,
+    staff_id INT NOT NULL,
+    discount_id INT NULL,
+    start_at DATETIME NOT NULL,
+    end_at DATETIME NOT NULL,
+    status ENUM(
+        'pending',
+        'confirmed',
+        'done',
+        'cancelled',
+        'no_show'
+    ) NOT NULL DEFAULT 'pending',
+    payment_method ENUM('at_store', 'bank_transfer') NOT NULL DEFAULT 'at_store',
+    payment_status ENUM('pending', 'paid') NOT NULL DEFAULT 'pending',
+    payment_ref VARCHAR(50) NULL,
+    subtotal_price DECIMAL(12, 0) NOT NULL DEFAULT 0,
+    discount_code VARCHAR(40) NULL,
+    discount_amount DECIMAL(12, 0) NOT NULL DEFAULT 0,
+    total_price DECIMAL(12, 0) NOT NULL DEFAULT 0,
+    note TEXT NULL,
+    source VARCHAR(20) NOT NULL DEFAULT 'web',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_app_customer (customer_id),
+    INDEX idx_app_pet (pet_id),
+    INDEX idx_app_staff_slot (staff_id, start_at, status),
+    INDEX idx_app_discount (discount_id),
+    INDEX idx_app_status (status),
+    CONSTRAINT fk_app_customer
+        FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
+    CONSTRAINT fk_app_pet
+        FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE,
+    CONSTRAINT fk_app_staff
+        FOREIGN KEY (staff_id) REFERENCES staff(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_app_discount
+        FOREIGN KEY (discount_id) REFERENCES discount_codes(id) ON DELETE SET NULL
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+-- 8. Bảng Chi tiết nhiều dịch vụ trong 1 lịch hẹn (appointment_services - M:N)
+CREATE TABLE IF NOT EXISTS appointment_services (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    appointment_id INT NOT NULL,
+    service_id INT NOT NULL,
+    service_name VARCHAR(150) NOT NULL,
+    price DECIMAL(12, 0) NOT NULL DEFAULT 0,
+    duration_min INT NOT NULL DEFAULT 60,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_app_service (appointment_id, service_id),
+    INDEX idx_aps_service (service_id),
+    CONSTRAINT fk_aps_appointment
+        FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE,
+    CONSTRAINT fk_aps_service
+        FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE RESTRICT
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+-- 9. Bảng Đánh giá dịch vụ (reviews - 1:0..1 với appointments)
+CREATE TABLE IF NOT EXISTS reviews (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    appointment_id INT NOT NULL,
+    rating TINYINT NOT NULL,
+    content TEXT NULL,
+    status ENUM('pending', 'approved', 'hidden') NOT NULL DEFAULT 'approved',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_reviews_appointment (appointment_id),
+    CONSTRAINT chk_reviews_rating CHECK (rating BETWEEN 1 AND 5),
+    CONSTRAINT fk_reviews_appointment
+        FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+-- 10. Bảng Thư viện ảnh bé cưng (gallery)
+CREATE TABLE IF NOT EXISTS gallery (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    pet_id INT NOT NULL,
+    image_before VARCHAR(255) NULL,
+    image_after VARCHAR(255) NULL,
+    caption VARCHAR(255) NULL,
+    has_consent TINYINT(1) NOT NULL DEFAULT 1,
+    is_visible TINYINT(1) NOT NULL DEFAULT 1,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_gallery_pet (pet_id),
+    CONSTRAINT fk_gallery_pet
+        FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+-- 11. Bảng Lịch sử thông báo nhắc lịch (notifications)
+CREATE TABLE IF NOT EXISTS notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    appointment_id INT NOT NULL,
+    channel ENUM('email', 'sms', 'zalo') NOT NULL DEFAULT 'zalo',
+    type ENUM('confirm', 'reminder_24h', 'reminder_2h', 'cancelled') NOT NULL DEFAULT 'confirm',
+    recipient VARCHAR(100) NULL,
+    message TEXT NULL,
+    sent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    status ENUM('pending', 'sent', 'failed') NOT NULL DEFAULT 'sent',
+    INDEX idx_notif_appointment (appointment_id),
+    CONSTRAINT fk_notif_appointment
+        FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+-- 12. Bảng Hàng hóa & Dược thú y (products)
+CREATE TABLE IF NOT EXISTS products (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    sku VARCHAR(50) NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    category ENUM('medicine', 'food', 'supply', 'accessory') NOT NULL DEFAULT 'food',
+    price DECIMAL(12,0) NOT NULL DEFAULT 0,
+    cost_price DECIMAL(12,0) NOT NULL DEFAULT 0,
+    stock_quantity INT NOT NULL DEFAULT 0,
+    min_stock INT NOT NULL DEFAULT 5,
+    unit VARCHAR(50) NOT NULL DEFAULT 'Hộp',
+    image VARCHAR(500) NULL,
+    description TEXT NULL,
+    is_critical TINYINT(1) NOT NULL DEFAULT 0,
+    status ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_products_sku (sku),
+    INDEX idx_products_category (category),
+    INDEX idx_products_stock (stock_quantity),
+    INDEX idx_products_critical (is_critical)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+-- 13. Bảng Nhật ký nhập xuất kho (inventory_logs)
+CREATE TABLE IF NOT EXISTS inventory_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT NOT NULL,
+    user_id INT NULL,
+    change_type ENUM('import', 'export', 'sale', 'adjustment') NOT NULL,
+    quantity INT NOT NULL,
+    stock_before INT NOT NULL,
+    stock_after INT NOT NULL,
+    note VARCHAR(255) NULL,
+    created_by VARCHAR(100) NOT NULL DEFAULT 'Hệ thống',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_inv_product (product_id),
+    INDEX idx_inv_user (user_id),
+    INDEX idx_inv_created (created_at),
+    CONSTRAINT fk_inv_product
+        FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+    CONSTRAINT fk_inv_user
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+-- 14. Bảng Đơn hàng Cửa hàng Online (shop_orders - Chuẩn hóa 3NF)
 CREATE TABLE IF NOT EXISTS shop_orders (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    order_code VARCHAR(40) NOT NULL UNIQUE,
+    order_code VARCHAR(40) NOT NULL,
+    customer_id INT NULL,
+    discount_id INT NULL,
+    customer_name VARCHAR(100) NOT NULL,
+    customer_phone VARCHAR(20) NOT NULL,
+    customer_address VARCHAR(255) NULL,
+    subtotal_amount DECIMAL(12,0) NOT NULL,
+    discount_code VARCHAR(40) NULL,
+    discount_amount DECIMAL(12, 0) NOT NULL DEFAULT 0,
+    total_amount DECIMAL(12, 0) NOT NULL,
+    payment_method ENUM('at_store', 'bank_transfer') NOT NULL DEFAULT 'at_store',
+    payment_status ENUM('pending', 'paid') NOT NULL DEFAULT 'pending',
+    payment_ref VARCHAR(50) NULL,
+    order_status ENUM('pending', 'confirmed', 'shipping', 'completed', 'cancelled') NOT NULL DEFAULT 'pending',
+    notes TEXT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_orders_code (order_code),
+    INDEX idx_orders_customer (customer_id),
+    INDEX idx_orders_phone (customer_phone),
+    INDEX idx_orders_discount (discount_id),
+    CONSTRAINT fk_orders_customer
+        FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL,
+    CONSTRAINT fk_orders_discount
+        FOREIGN KEY (discount_id) REFERENCES discount_codes(id) ON DELETE SET NULL
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+-- 15. Bảng Chi tiết Sản phẩm trong Đơn hàng (shop_order_items - M:N)
+CREATE TABLE IF NOT EXISTS shop_order_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
     product_id INT NOT NULL,
     product_name VARCHAR(255) NOT NULL,
     quantity INT NOT NULL,
     unit_price DECIMAL(12,0) NOT NULL,
-    subtotal_amount DECIMAL(12,0) NOT NULL,
-    discount_code VARCHAR(40) NULL,
-    discount_amount DECIMAL(12,0) NOT NULL DEFAULT 0,
-    total_amount DECIMAL(12,0) NOT NULL,
-    customer_name VARCHAR(100) NOT NULL,
-    customer_phone VARCHAR(20) NOT NULL,
-    customer_address VARCHAR(255) NULL,
-    payment_method ENUM('at_store', 'bank_transfer') NOT NULL DEFAULT 'at_store',
-    payment_status ENUM('pending', 'paid') NOT NULL DEFAULT 'pending',
-    notes TEXT NULL,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT
+    line_total DECIMAL(12,0) NOT NULL,
+    INDEX idx_soi_order (order_id),
+    INDEX idx_soi_product (product_id),
+    CONSTRAINT fk_soi_order
+        FOREIGN KEY (order_id) REFERENCES shop_orders(id) ON DELETE CASCADE,
+    CONSTRAINT fk_soi_product
+        FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET FOREIGN_KEY_CHECKS = 1;

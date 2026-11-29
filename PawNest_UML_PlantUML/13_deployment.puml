@@ -3,84 +3,63 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
-skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
+skinparam TitleFontColor #E86A10
 skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
+  BackgroundColor #FAFFF9
+  BorderColor #1a3d1a
 }
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
+skinparam artifact {
+  BackgroundColor #EFFDF0
+  BorderColor #1a3d1a
 }
 skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
+  BackgroundColor #FFF8EE
+  BorderColor #E86A10
 }
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
+skinparam cloud {
+  BackgroundColor #FFF8EE
+  BorderColor #E86A10
 }
-title Sơ đồ triển khai – Website PawNest
-node "Thiết bị người dùng\n(điện thoại / máy tính)" as DEV {
-  node "Trình duyệt\nChrome, Safari, Edge, Firefox" as BR
-}
-node "Hosting / VPS (Linux)" as HOST {
-  node "Apache hoặc Nginx\n(HTTPS, gzip, cache)" as WS {
-    artifact "PHP 8.1+\nmã nguồn /pawnest" as SRC
-    artifact "/assets\nCSS, JS, ảnh" as AST
-    artifact "/uploads\nảnh thư viện" as UP
-  }
-  node "MySQL 8 / MariaDB" as DBS {
-    database "pawnest_db" as DB
-  }
-  artifact "Sao lưu mysqldump\nhằng ngày" as BK
-}
-node "Máy phát triển\n(XAMPP / Laragon, Git, phpMyAdmin)" as DEVPC
-cloud "Email SMTP / Zalo ZNS" as MSG
-cloud "GitHub" as GH
 
-BR --> WS : HTTPS 443
-SRC --> DB : PDO, localhost:3306
-SRC --> MSG : SMTP 587 / HTTPS
-DB ..> BK : mysqldump
+title Sơ đồ triển khai – Docker Compose & Dịch vụ ngoài (PawNest)
+
+node "Thiết bị người dùng\n(PC / Điện thoại)" as DEV {
+  node "Trình duyệt Web\n(Chrome, Safari, Edge)" as BR
+}
+
+node "Docker Host (docker-compose.yml)" as DHOST {
+  node "Container: pawnest_web\n(php:8.2-apache, port 8080:80)" as WEB {
+    artifact "Mã nguồn PHP 8.2\n(MVC + Repository)" as SRC
+    artifact "REST API JSON\n(/api/*.php)" as API
+    artifact "Assets & Uploads\n(/assets/img/uploads/services)" as AST
+  }
+
+  node "Container: pawnest_db\n(mysql:8.0, port 3307:3306)" as DBS {
+    database "pawnest_db\n(15 bảng chuẩn 3NF)" as DB
+    artifact "Volume: pawnest_mysql_data\n& ./database/init.sql" as VOL
+  }
+
+  node "Container: pawnest_phpmyadmin\n(phpmyadmin:latest, port 8081:80)" as PMA {
+    artifact "Giao diện quản trị CSDL" as PMAUI
+  }
+}
+
+node "Máy phát triển (Windows + Git)" as DEVPC
+
+cloud "OpenRouter AI API\n(DeepSeek / Llama 3.3)" as OR
+cloud "VietQR CDN\n(img.vietqr.io)" as QR
+cloud "Pexels / Unsplash CDN\n(Ảnh dịch vụ dự phòng)" as CDN
+cloud "GitHub\n(Repository: main)" as GH
+
+BR --> WEB : HTTP :8080
+DEVPC --> PMA : HTTP :8081 (quản lý DB)
+SRC --> DB : PDO TCP :3306\n(mạng nội bộ Docker)
+PMAUI --> DB : MySQL TCP :3306
+DB ..> VOL : lưu trữ bền vững
+API --> OR : HTTPS POST (cURL JSON)
+BR --> QR : HTTPS GET (mã VietQR)
+BR --> CDN : HTTPS GET (ảnh tham chiếu)
 DEVPC --> GH : git push
-GH ..> HOST : triển khai (upload / git pull)
 @enduml

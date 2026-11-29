@@ -26,15 +26,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Lấy danh sách đánh giá từ DB
+// Lấy danh sách đánh giá từ DB (gộp nhiều dịch vụ qua appointment_services)
 $reviews = $pdo->query('
-    SELECT r.*, a.start_at, COALESCE(NULLIF(a.service_name_direct, ""), s.name) as service_name,
+    SELECT r.*, a.start_at,
+           COALESCE(GROUP_CONCAT(aps.service_name ORDER BY aps.id SEPARATOR ", "), "Dịch vụ chăm sóc") AS service_name,
            c.full_name as customer_name, p.name as pet_name
     FROM reviews r
     JOIN appointments a ON r.appointment_id = a.id
     JOIN customers c ON a.customer_id = c.id
     JOIN pets p ON a.pet_id = p.id
-    JOIN services s ON a.service_id = s.id
+    LEFT JOIN appointment_services aps ON aps.appointment_id = a.id
+    GROUP BY r.id, a.start_at, c.full_name, p.name
     ORDER BY r.id DESC
 ')->fetchAll();
 ?>

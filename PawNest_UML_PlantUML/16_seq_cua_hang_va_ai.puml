@@ -1,0 +1,93 @@
+@startuml 16_seq_cua_hang_va_ai
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 14
+skinparam ArrowColor #1a3d1a
+skinparam TitleFontSize 16
+skinparam TitleFontColor #E86A10
+skinparam sequence {
+  ParticipantBackgroundColor #EFFDF0
+  ParticipantBorderColor #1a3d1a
+  ActorBackgroundColor #FFF8EE
+  ActorBorderColor #E86A10
+  LifeLineBorderColor #1a3d1a
+  DividerBackgroundColor #FFF8EE
+  DividerBorderColor #E86A10
+}
+
+title Biểu đồ tuần tự – Cửa hàng Online (VietQR) & Trợ lý AI PawBot
+
+actor "Khách hàng" as KH
+participant "UI (cua-hang.php /\nPawBot Widget)" as UI
+participant "api/shop_order.php\n& ShopController" as SC
+participant "DiscountRepository\n& ProductRepository" as REPO
+participant "api/ai_chat.php\n& AIController" as AI
+database "MySQL\n(pawnest_db)" as DB
+collections "OpenRouter API /\nVietQR CDN" as EXT
+
+== Luồng 1: Đặt mua hàng Online, trừ kho & thanh toán VietQR ==
+
+KH -> UI : Chọn sản phẩm, nhập số lượng,\nhọ tên, SĐT, payment_method, discount_code
+activate UI
+UI -> SC : POST /api/shop_order.php (JSON)
+activate SC
+
+SC -> SC : Validator::required() & Validator::phone()
+SC -> REPO : findById(productId)
+REPO -> DB : SELECT ... FROM products
+DB --> REPO : Chi tiết sản phẩm & stock_quantity
+REPO --> SC : Thông tin tồn kho
+
+alt Tồn kho đủ (stock >= quantity)
+  SC -> DB : beginTransaction()
+  opt Có nhập discount_code
+    SC -> REPO : validateAndCalculate(code, subtotal, 'product', true)
+    REPO -> DB : SELECT ... FROM discount_codes FOR UPDATE
+    DB --> REPO : Số tiền giảm & final_amount
+  end
+  SC -> REPO : adjustStock(productId, 'sale', qty, logNote)
+  REPO -> DB : UPDATE products & INSERT inventory_logs (user_id)
+  SC -> DB : INSERT INTO shop_orders (customer_id, discount_id, total_amount)
+  SC -> DB : INSERT INTO shop_order_items (order_id, product_id, qty)
+  opt Có dùng mã giảm giá
+    SC -> REPO : incrementUsage(discountId)
+    REPO -> DB : UPDATE discount_codes SET used_count + 1
+  end
+  SC -> DB : commit()
+
+  alt payment_method == 'bank_transfer'
+    SC --> UI : JSON {success: true, order_code, vietqr: {qr_url, memo}}
+    UI -> EXT : Tải ảnh QR từ img.vietqr.io
+    EXT --> UI : Ảnh QR Vietcombank
+  else payment_method == 'at_store'
+    SC --> UI : JSON {success: true, order_code}
+  end
+else Thiếu hàng / Dữ liệu không hợp lệ
+  SC --> UI : HTTP 400 {success: false, message}
+end
+deactivate SC
+UI --> KH : Hiển thị kết quả đơn hàng / mã VietQR
+deactivate UI
+
+== Luồng 2: Trò chuyện tư vấn thú y cùng Trợ lý AI PawBot ==
+
+KH -> UI : Nhập câu hỏi sức khỏe thú cưng
+activate UI
+UI -> AI : POST /api/ai_chat.php\n{message, history (tối đa 6 tin gần nhất)}
+activate AI
+AI -> AI : Ghép System Prompt\n(thông tin phòng khám, bảng giá, hotline 0900 123 456)
+AI -> EXT : callOpenRouter(OPENROUTER_MODEL = DeepSeek Chat)
+activate EXT
+alt OpenRouter trả về HTTP 200
+  EXT --> AI : Nội dung tư vấn (choices[0].message.content)
+else Mô hình chính lỗi / timeout
+  AI -> EXT : callOpenRouter(OPENROUTER_FALLBACK_MODEL = Llama 3.3 70B)
+  EXT --> AI : Nội dung tư vấn dự phòng (hoặc fallback hotline)
+end
+deactivate EXT
+AI --> UI : JSON {success: true, reply, model}
+deactivate AI
+UI --> KH : Hiển thị câu trả lời của PawBot
+deactivate UI
+@enduml

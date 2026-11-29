@@ -109,6 +109,17 @@ class ShopController {
                 $totalAmount = (float)$promoRes['final_amount'];
             }
 
+            // Tìm customer_id nếu đã đăng nhập hoặc có sẵn theo số điện thoại
+            $customerId = !empty($_SESSION['customer_id']) ? (int)$_SESSION['customer_id'] : null;
+            if ($customerId === null) {
+                $custStmt = $pdo->prepare('SELECT id FROM customers WHERE phone = :phone LIMIT 1');
+                $custStmt->execute(['phone' => $customerPhone]);
+                $foundCid = $custStmt->fetchColumn();
+                if ($foundCid) {
+                    $customerId = (int)$foundCid;
+                }
+            }
+
             // Trừ kho tự động và ghi nhật ký
             $orderCode = 'ORDER-' . strtoupper(substr(uniqid(), -6));
             $logNote = "Khách đặt online {$orderCode}: {$customerName} ({$customerPhone})";
@@ -123,30 +134,54 @@ class ShopController {
                 'Khách mua online'
             );
 
-            // Lưu đơn hàng vào shop_orders
+            $paymentRef = $paymentMethod === 'bank_transfer'
+                ? ($orderCode . ' ' . preg_replace('/[^0-9]/', '', $customerPhone))
+                : null;
+
+            // Lưu thông tin đơn hàng chuẩn 3NF vào shop_orders (liên kết customer_id & discount_id)
             $insOrder = $pdo->prepare('
                 INSERT INTO shop_orders (
-                    order_code, product_id, product_name, quantity, unit_price,
+                    order_code, customer_id, discount_id,
+                    customer_name, customer_phone, customer_address,
                     subtotal_amount, discount_code, discount_amount, total_amount,
-                    customer_name, customer_phone, customer_address, payment_method, notes
+                    payment_method, payment_status, payment_ref, order_status, notes
                 )
-                VALUES (:code, :pid, :pname, :qty, :uprice, :sub, :dcode, :damt, :total, :cname, :cphone, :caddr, :pmethod, :notes)
+                VALUES (
+                    :code, :cid, :did,
+                    :cname, :cphone, :caddr,
+                    :sub, :dcode, :damt, :total,
+                    :pmethod, "pending", :pref, "pending", :notes
+                )
             ');
             $insOrder->execute([
                 'code'    => $orderCode,
-                'pid'     => $productId,
-                'pname'   => $product['name'],
-                'qty'     => $quantity,
-                'uprice'  => $unitPrice,
+                'cid'     => $customerId,
+                'did'     => $discountId,
+                'cname'   => $customerName,
+                'cphone'  => $customerPhone,
+                'caddr'   => $customerAddress,
                 'sub'     => $subtotalAmount,
                 'dcode'   => $discountCode,
                 'damt'    => $discountAmount,
                 'total'   => $totalAmount,
-                'cname'   => $customerName,
-                'cphone'  => $customerPhone,
-                'caddr'   => $customerAddress,
                 'pmethod' => $paymentMethod,
+                'pref'    => $paymentRef,
                 'notes'   => $notes,
+            ]);
+            $orderId = (int)$pdo->lastInsertId();
+
+            // Lưu chi tiết mặt hàng vào shop_order_items
+            $insItem = $pdo->prepare('
+                INSERT INTO shop_order_items (order_id, product_id, product_name, quantity, unit_price, line_total)
+                VALUES (:oid, :pid, :pname, :qty, :uprice, :ltotal)
+            ');
+            $insItem->execute([
+                'oid'    => $orderId,
+                'pid'    => $productId,
+                'pname'  => $product['name'],
+                'qty'    => $quantity,
+                'uprice' => $unitPrice,
+                'ltotal' => $subtotalAmount,
             ]);
 
             if ($discountId !== null && $discountId > 0) {

@@ -265,7 +265,7 @@ $csrfToken = csrf_token();
     // ĐÃ ĐĂNG NHẬP: NẠP TOÀN BỘ DỮ LIỆU HỒ SƠ KHÁCH HÀNG
     $pets         = $custRepo->getPets($customerId);
     $appointments = $custRepo->getAppointments($customerId);
-    $orders       = $custRepo->getShopOrders((string)$customer['phone']);
+    $orders       = $custRepo->getShopOrders((string)$customer['phone'], $customerId);
     $activePromos = $custRepo->getActivePromos();
 
     $upcomingApps = count(array_filter($appointments, fn($a) => in_array($a['status'], ['pending', 'confirmed'], true)));

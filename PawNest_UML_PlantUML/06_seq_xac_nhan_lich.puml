@@ -3,94 +3,52 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
+skinparam TitleFontColor #E86A10
 skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
-}
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
+  ParticipantBackgroundColor #EFFDF0
+  ParticipantBorderColor #1a3d1a
+  LifeLineBorderColor #1a3d1a
+  ActorBackgroundColor #FFF8EE
+  ActorBorderColor #E86A10
 }
 skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
+  BackgroundColor #FFF8EE
+  BorderColor #E86A10
 }
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ tuần tự – Lễ tân xử lý lịch hẹn
+
+title Sơ đồ tuần tự – Lễ tân / Admin xử lý Lịch hẹn & Thanh toán
 autonumber
-actor "Lễ tân" as L
+actor "Lễ tân / Admin" as L
 participant "admin/appointments.php" as P
 participant "includes/auth.php" as Au
-database "MySQL" as DB
-participant "PHPMailer" as M
-actor "Khách" as K
+participant "AppointmentRepository" as R
+database "MySQL 8" as DB
 
-L -> P : Mở danh sách lịch chờ xác nhận
+L -> P : Mở trang Quản lý lịch hẹn (?status=...)
 activate P
-P -> Au : requireRole(receptionist, admin)
-Au --> P : hợp lệ
-P -> DB : SELECT appointments WHERE status = 'pending'
-DB --> P : danh sách lịch
-P --> L : Hiển thị danh sách
-L -> P : Bấm Xác nhận / Đổi giờ / Hủy (POST + CSRF)
-P -> Au : verifyCsrf(token)
-Au --> P : hợp lệ
-alt Xác nhận
-  P -> DB : UPDATE status = 'confirmed'
-  P -> M : Gửi tin xác nhận lịch
-  M --> K : Email / Zalo xác nhận
-else Đổi giờ
-  P -> DB : Kiểm tra trùng giờ rồi UPDATE start_at
-  P -> M : Gửi tin đổi lịch
-  M --> K : Email / Zalo báo giờ mới
-else Hủy
-  P -> DB : UPDATE status = 'cancelled'
-  P -> M : Gửi tin hủy lịch
-  M --> K : Email / Zalo báo hủy
+P -> Au : requireRole(['admin', 'receptionist'])
+Au --> P : Hợp lệ
+P -> R : findAll(statusFilter)
+activate R
+R -> DB : SELECT appointments JOIN customers, pets, staff
+R -> DB : SELECT appointment_services WHERE appointment_id IN (...)
+DB --> R : danh sách lịch kèm nhiều dịch vụ, giảm giá & tổng tiền
+R --> P : dữ liệu chi tiết
+deactivate R
+P --> L : Hiển thị bảng lịch hẹn (badges dịch vụ, mã giảm, QR status)
+
+L -> P : Bấm Duyệt / Xong / Hủy / Xác nhận thanh toán (POST)
+alt Xác nhận thanh toán QR (mark_paid)
+  P -> DB : UPDATE appointments SET payment_status = 'paid'
+  P --> L : Thông báo đã xác nhận thanh toán #id
+else Đổi trạng thái (confirmed / done / cancelled)
+  P -> R : updateStatus(appId, newStatus)
+  R -> DB : UPDATE appointments SET status = ? WHERE id = ?
+  DB --> R : thành công
+  R --> P : true
+  P --> L : Cập nhật trạng thái lịch hẹn #id thành công
 end
-P -> DB : INSERT notifications (kết quả gửi)
-P --> L : Thông báo kết quả
 deactivate P
 @enduml

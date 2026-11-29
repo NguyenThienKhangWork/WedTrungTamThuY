@@ -3,96 +3,59 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
+skinparam TitleFontColor #E86A10
 skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
-}
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
+  ParticipantBackgroundColor #EFFDF0
+  ParticipantBorderColor #1a3d1a
+  LifeLineBorderColor #1a3d1a
+  ActorBackgroundColor #FFF8EE
+  ActorBorderColor #E86A10
 }
 skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
+  BackgroundColor #FFF8EE
+  BorderColor #E86A10
 }
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ tuần tự – Đăng nhập trang quản trị
+
+title Sơ đồ tuần tự – Đăng nhập Quản trị & Quản lý User (/admin)
 autonumber
-actor "Nhân viên" as U
+actor "Admin / Lễ tân" as U
 participant "admin/login.php" as L
 participant "includes/auth.php" as A
-database "MySQL" as DB
+participant "admin/users.php" as UM
+database "MySQL 8" as DB
 
+== Đăng nhập hệ thống quản trị ==
 U -> L : Mở trang đăng nhập
-L -> A : csrfToken()
-A --> L : token lưu trong session
 L --> U : Hiển thị form đăng nhập
-U -> L : Nhập tên đăng nhập, mật khẩu (POST)
-L -> A : verifyCsrf(token)
-alt token sai
-  A --> L : không hợp lệ
-  L --> U : Báo lỗi, tải lại form
-else token đúng
-  L -> A : login(username, password)
-  A -> DB : SELECT * FROM users WHERE username = ? (PDO)
-  DB --> A : bản ghi người dùng
-  alt tài khoản đang bị khóa tạm
-    A --> L : bị khóa
-    L --> U : Báo thử lại sau
-  else không bị khóa
-    A -> A : password_verify(password, password_hash)
-    alt mật khẩu đúng
-      A -> A : session_regenerate_id(true), lưu role vào session
-      A -> DB : UPDATE last_login_at
-      A --> L : thành công
-      L --> U : Chuyển đến dashboard theo vai trò
-    else mật khẩu sai
-      A -> A : Tăng số lần sai (khóa tạm sau nhiều lần)
-      A --> L : thất bại
-      L --> U : Báo sai thông tin đăng nhập
-    end
+U -> L : Nhập username, password (POST)
+L -> A : Auth::login(username, password)
+A -> DB : SELECT id, staff_id, username, password_hash, role, is_active\nFROM users WHERE username = ?
+DB --> A : bản ghi user
+alt Tài khoản bị khóa (is_active = 0)
+  A --> L : false
+  L --> U : Báo tài khoản không hợp lệ / bị khóa
+else Tài khoản hoạt động
+  A -> A : password_verify(password, password_hash)
+  alt Mật khẩu đúng
+    A -> A : session_regenerate_id(true), lưu role & user_id
+    A -> DB : UPDATE users SET last_login_at = NOW()
+    A --> L : true
+    L --> U : Chuyển hướng /admin/dashboard.php
+  else Mật khẩu sai
+    A --> L : false
+    L --> U : Báo sai tài khoản hoặc mật khẩu
   end
 end
+
+== Quản lý Người dùng (Chỉ Admin) ==
+U -> UM : Mở /admin/users.php (?tab=customers | staff)
+UM -> A : Auth::requireRole(['admin'])
+A --> UM : Hợp lệ (role = admin)
+UM -> DB : SELECT customers (kèm số pets, appointments) / users
+DB --> UM : Danh sách người dùng
+U -> UM : Thêm / Sửa / Đổi quyền / Khóa tài khoản (toggle is_active)
+UM -> DB : INSERT / UPDATE customers hoặc users
+UM --> U : Cập nhật giao diện & thông báo thành công
 @enduml

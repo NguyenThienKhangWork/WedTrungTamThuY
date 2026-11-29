@@ -3,90 +3,57 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
+skinparam TitleFontColor #E86A10
+skinparam mindmapDiagram {
+  node {
+    BackgroundColor #EFFDF0
+    BorderColor #1a3d1a
+  }
+  rootNode {
+    BackgroundColor #FFF8EE
+    BorderColor #E86A10
+  }
 }
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
-skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
-}
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
-}
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ cấu trúc trang web (Sitemap) – PawNest
-* PawNest
+
+title Sơ đồ cấu trúc trang web (Sitemap) – PawNest & CozyPaws
+
+* PawNest & CozyPaws
 ** Trang công khai
-*** Trang chủ
-**** Banner và Navbar
-**** Số liệu nổi bật
-*** Giới thiệu và năng lực
-**** Giới thiệu trung tâm
-**** Sứ mệnh và tầm nhìn
-**** Sở thích
-**** Ngôn ngữ và Kỹ năng
-**** Chứng chỉ – Giải thưởng
-**** Dự án
-*** Dịch vụ và gói chăm sóc
-*** Thư viện bé cưng
-*** Đặt lịch hẹn
-*** Đánh giá của chủ nuôi
-*** Liên hệ và bản đồ
-** Tài khoản khách (GĐ2)
-*** Đăng ký / đăng nhập
-*** Hồ sơ thú cưng
-*** Lịch sử lịch hẹn
-** Quản trị
-*** Đăng nhập
-*** Dashboard
-*** Lịch hẹn
-*** Dịch vụ và giá
-*** Thư viện ảnh
-*** Đánh giá
-*** Báo cáo
-*** Nhân sự và tài khoản
+*** Trang chủ (index.php)
+**** Hero 3 thú cưng & Số liệu nổi bật
+**** Giới thiệu, Sứ mệnh, Kỹ năng & Dự án
+*** Dịch vụ & Bảng giá
+**** dich-vu.php (Thẻ ảnh thực tế)
+**** bang-gia.php (Gói & Bảng giá chi tiết)
+*** Đặt lịch hẹn (dat-lich.php)
+**** Chọn nhiều dịch vụ (Checkbox)
+**** Chọn ngày giờ trống (slots.php)
+**** Áp dụng mã giảm giá
+*** Cửa hàng Online (cua-hang.php)
+**** Sản phẩm thuốc, thức ăn, phụ kiện
+**** Mã giảm giá & VietQR thanh toán
+*** Thư viện & Đánh giá
+**** thu-vien.php (Ảnh trước/sau)
+**** danh-gia.php (Đánh giá chủ nuôi)
+*** Liên hệ (lien-he.php)
+** Trợ lý AI PawBot
+*** Chat nổi 24/7 trên mọi trang
+*** Tư vấn thú y qua OpenRouter API
+** Hồ sơ Khách hàng (ho-so.php)
+*** Đăng ký / Đăng nhập (customer_auth.php)
+*** Thông tin cá nhân & Đổi mật khẩu
+*** Quản lý Bé cưng (CRUD pets)
+*** Lịch hẹn (Xem, Hủy, Đánh giá)
+*** Đơn hàng Cửa hàng & Mã ưu đãi
+** Cổng Quản trị (/admin)
+*** Đăng nhập & Phân quyền (login.php)
+*** Tổng quan (dashboard.php)
+*** Lịch hẹn (appointments.php)
+*** Dịch vụ & Upload ảnh (services.php)
+*** Kho & Sản phẩm (inventory.php)
+*** Mã giảm giá (discounts.php)
+*** Người dùng & Nhân sự (users.php)
+*** Thư viện & Đánh giá (gallery.php, reviews.php)
 @endmindmap

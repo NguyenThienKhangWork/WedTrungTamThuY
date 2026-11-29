@@ -3,133 +3,119 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
+skinparam TitleFontColor #E86A10
 skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
+  BackgroundColor #FFF8EE
+  BorderColor #E86A10
 }
 skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
-skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
+  BackgroundColor #EFFDF0
+  BorderColor #1a3d1a
 }
 skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
+  BackgroundColor #FFFFFF
+  BorderColor #1a3d1a
 }
 skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
+  BackgroundColor #FAFFF9
+  BorderColor #1a3d1a
 }
-title Sơ đồ Use Case tổng quát – Website PawNest
+
+title Sơ đồ Use Case tổng quát – Website PawNest & CozyPaws
 left to right direction
+
 actor "Khách / Chủ nuôi" as KH
 actor "Nhân viên" as NV
 actor "Lễ tân" as LT
 actor "Bác sĩ / Groomer" as BS
-actor "Quản lý" as QL
-actor "Dịch vụ Email / Zalo" as MAIL <<hệ thống>>
+actor "Quản trị viên (Admin)" as QL
+actor "VietQR Ngân hàng" as QR <<hệ thống>>
+actor "OpenRouter AI\n(PawBot Thú Y)" as AI <<hệ thống>>
+
 LT --|> NV
 BS --|> NV
 QL --|> NV
 
-rectangle "Website PawNest" {
-  package "Trang công khai" {
-    usecase "Xem trang chủ và giới thiệu" as UC1
-    usecase "Xem dịch vụ và bảng giá" as UC2
-    usecase "Xem thư viện bé cưng" as UC3
-    usecase "Xem đánh giá" as UC4
-    usecase "Xem liên hệ và bản đồ" as UC5
-    usecase "Đặt lịch hẹn" as UC6
-    usecase "Xem khung giờ trống" as UC7
-    usecase "Gửi đánh giá" as UC8
-    usecase "Đổi / hủy lịch hẹn" as UC9
+rectangle "Hệ thống Website PawNest & CozyPaws" {
+  package "Dịch vụ công khai & Đặt lịch" {
+    usecase "Xem trang chủ, giới thiệu,\nbảng giá, thư viện, liên hệ" as UC1
+    usecase "Xem dịch vụ (ảnh thật)\nvà chọn nhiều dịch vụ" as UC2
+    usecase "Đặt lịch hẹn nhiều dịch vụ" as UC3
+    usecase "Tra khung giờ trống" as UC4
+    usecase "Nhập & kiểm tra mã giảm giá" as UC5
+    usecase "Thanh toán chuyển khoản VietQR" as UC6
+    usecase "Hỏi đáp Trợ lý AI PawBot 24/7" as UC7
   }
-  package "Tài khoản khách (GĐ2)" {
-    usecase "Đăng ký / đăng nhập" as UC10
-    usecase "Quản lý hồ sơ thú cưng" as UC11
-    usecase "Xem lịch sử chăm sóc" as UC12
+
+  package "Cửa hàng Thức ăn & Thuốc" {
+    usecase "Tìm kiếm, lọc sản phẩm\n(thuốc, thức ăn, vật tư, phụ kiện)" as UC8
+    usecase "Đặt mua sản phẩm online" as UC9
   }
-  package "Quản trị" {
-    usecase "Đăng nhập quản trị" as UC20
-    usecase "Xác nhận / đổi / hủy lịch" as UC21
-    usecase "Ghi nhận khách đến, hoàn thành" as UC22
-    usecase "Ghi chú tình trạng bé" as UC23
-    usecase "Xem lịch làm việc cá nhân" as UC24
-    usecase "Quản lý dịch vụ và giá" as UC25
-    usecase "Quản lý thư viện ảnh" as UC26
-    usecase "Duyệt đánh giá" as UC27
-    usecase "Xem báo cáo" as UC28
-    usecase "Quản lý nhân sự và tài khoản" as UC29
+
+  package "Hồ sơ Khách hàng (ho-so.php)" {
+    usecase "Đăng ký / Đăng nhập tài khoản" as UC10
+    usecase "Cập nhật hồ sơ & đổi mật khẩu" as UC11
+    usecase "Quản lý hồ sơ Bé cưng\n(thêm, sửa, xóa)" as UC12
+    usecase "Xem, đặt lại, hủy lịch hẹn" as UC13
+    usecase "Gửi đánh giá dịch vụ (1-5 sao)" as UC14
+    usecase "Xem lịch sử đơn hàng & Voucher" as UC15
   }
-  usecase "Gửi thông báo\n(email / Zalo)" as UC30
+
+  package "Quản trị nội bộ (/admin)" {
+    usecase "Đăng nhập trang quản trị" as UC20
+    usecase "Xem Dashboard & cảnh báo\nthuốc thiết yếu tồn thấp" as UC21
+    usecase "Duyệt, hoàn thành, hủy lịch hẹn\nvà xác nhận thanh toán QR" as UC22
+    usecase "Quản lý kho hàng, thuốc &\nlịch sử nhập xuất (Audit Logs)" as UC23
+    usecase "Quản lý dịch vụ, giá & tải ảnh" as UC24
+    usecase "Quản lý User\n(Khách hàng & Nhân sự/Admin)" as UC25
+    usecase "Quản lý Mã giảm giá (Voucher)" as UC26
+    usecase "Kiểm duyệt thư viện ảnh & đánh giá" as UC27
+  }
 }
 
 KH --> UC1
 KH --> UC2
 KH --> UC3
-KH --> UC4
-KH --> UC5
-KH --> UC6
+KH --> UC7
 KH --> UC8
 KH --> UC9
 KH --> UC10
 KH --> UC11
 KH --> UC12
-UC6 ..> UC7 : <<include>>
-UC6 ..> UC30 : <<include>>
-UC9 ..> UC30 : <<include>>
-UC21 ..> UC30 : <<include>>
+KH --> UC13
+KH --> UC14
+KH --> UC15
+
+UC3 ..> UC4 : <<include>>
+UC5 ..> UC3 : <<extend>>
+UC5 ..> UC9 : <<extend>>
+UC6 ..> UC3 : <<extend>>
+UC6 ..> UC9 : <<extend>>
 UC11 ..> UC10 : <<include>>
 UC12 ..> UC10 : <<include>>
+UC13 ..> UC10 : <<include>>
+UC14 ..> UC10 : <<include>>
+UC15 ..> UC10 : <<include>>
+
+UC6 -- QR
+UC7 -- AI
+
 NV --> UC20
 LT --> UC21
 LT --> UC22
+LT --> UC23
+LT --> UC27
+BS --> UC21
 BS --> UC23
-BS --> UC24
+QL --> UC21
+QL --> UC22
+QL --> UC23
+QL --> UC24
 QL --> UC25
 QL --> UC26
 QL --> UC27
-QL --> UC28
-QL --> UC29
-UC30 -- MAIL
 @enduml
 
 @startuml 02_class_domain
@@ -137,63 +123,18 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
+skinparam TitleFontColor #E86A10
 skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
+  BackgroundColor #FFFFFF
+  BorderColor #1a3d1a
+  HeaderBackgroundColor #EFFDF0
 }
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
-skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
-}
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
-}
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ lớp – Miền nghiệp vụ (Domain)
+
+title Sơ đồ lớp – Miền nghiệp vụ (Domain Model PawNest & CozyPaws)
 hide empty members
+
 enum AppointmentStatus {
   PENDING
   CONFIRMED
@@ -201,15 +142,33 @@ enum AppointmentStatus {
   CANCELLED
   NO_SHOW
 }
+enum PaymentMethod {
+  AT_STORE
+  BANK_TRANSFER
+}
+enum PaymentStatus {
+  PENDING
+  PAID
+}
+enum ProductCategory {
+  MEDICINE
+  FOOD
+  SUPPLY
+  ACCESSORY
+}
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+enum DiscountScope {
+  ALL
+  SERVICE
+  PRODUCT
+}
 enum ReviewStatus {
   PENDING
   APPROVED
   HIDDEN
-}
-enum StaffRole {
-  DOCTOR
-  GROOMER
-  RECEPTIONIST
 }
 enum UserRole {
   ADMIN
@@ -222,100 +181,190 @@ class Customer {
   - fullName : string
   - phone : string
   - email : string
+  - passwordHash : string
   - address : string
+  - isActive : bool
   - consentAt : datetime
+  - createdAt : datetime
   + register()
-  + bookAppointment()
-  + deleteMyData()
+  + login()
+  + updateProfile()
+  + changePassword()
 }
+
 class Pet {
   - id : int
+  - customerId : int
   - name : string
   - species : string
   - breed : string
   - birthDate : date
-  - weightKg : float
-  - note : string
+  - weightKg : decimal
+  - note : text
 }
+
 class Service {
   - id : int
   - name : string
-  - description : string
+  - description : text
+  - image : string
   - durationMin : int
   - price : decimal
   - isPackage : bool
   - isActive : bool
-  + calcPrice(weightKg) : decimal
 }
+
 class Staff {
   - id : int
   - fullName : string
-  - role : StaffRole
+  - role : string
   - specialty : string
   - photo : string
   - isActive : bool
-  + isFree(startAt, endAt) : bool
 }
+
 class Appointment {
   - id : int
   - startAt : datetime
   - endAt : datetime
   - status : AppointmentStatus
-  - note : string
-  - source : string
+  - paymentMethod : PaymentMethod
+  - paymentStatus : PaymentStatus
+  - subtotalPrice : decimal
+  - discountCode : string
+  - discountAmount : decimal
+  - totalPrice : decimal
+  - note : text
   + confirm()
-  + reschedule(newStart)
   + cancel()
   + complete()
-  + markNoShow()
+  + markPaid()
 }
+
+class AppointmentServiceItem {
+  - id : int
+  - appointmentId : int
+  - serviceId : int
+  - serviceName : string
+  - price : decimal
+  - durationMin : int
+}
+
+class DiscountCode {
+  - id : int
+  - code : string
+  - description : string
+  - discountType : DiscountType
+  - discountValue : decimal
+  - maxDiscount : decimal
+  - minOrderAmount : decimal
+  - appliesTo : DiscountScope
+  - usageLimit : int
+  - usedCount : int
+  - startsAt : datetime
+  - expiresAt : datetime
+  - isActive : bool
+  + validateAndCalc(amount, scope) : array
+}
+
+class Product {
+  - id : int
+  - sku : string
+  - name : string
+  - category : ProductCategory
+  - price : decimal
+  - costPrice : decimal
+  - stockQuantity : int
+  - minStock : int
+  - unit : string
+  - image : string
+  - isCritical : bool
+  - status : string
+}
+
+class InventoryLog {
+  - id : int
+  - productId : int
+  - userId : int
+  - changeType : string
+  - quantity : int
+  - stockBefore : int
+  - stockAfter : int
+  - note : string
+  - createdBy : string
+}
+
+class ShopOrder {
+  - id : int
+  - orderCode : string
+  - customerId : int
+  - discountId : int
+  - customerName : string
+  - customerPhone : string
+  - subtotalAmount : decimal
+  - discountCode : string
+  - discountAmount : decimal
+  - totalAmount : decimal
+  - paymentMethod : PaymentMethod
+  - paymentStatus : PaymentStatus
+  - orderStatus : string
+}
+
+class ShopOrderItem {
+  - id : int
+  - orderId : int
+  - productId : int
+  - productName : string
+  - quantity : int
+  - unitPrice : decimal
+  - lineTotal : decimal
+}
+
 class Review {
   - id : int
   - rating : int
-  - content : string
+  - content : text
   - status : ReviewStatus
   + approve()
   + hide()
 }
+
 class GalleryItem {
   - id : int
   - imageBefore : string
   - imageAfter : string
+  - caption : string
   - hasConsent : bool
   - isVisible : bool
 }
+
 class User {
   - id : int
+  - staffId : int
   - username : string
-  - passwordHash : string
+  - fullName : string
+  - email : string
   - role : UserRole
+  - isActive : bool
   - lastLoginAt : datetime
-  + login()
-  + logout()
-  + hasRole(role) : bool
-}
-class Notification {
-  - id : int
-  - channel : string
-  - type : string
-  - sentAt : datetime
-  - status : string
-  + send()
 }
 
-Customer "1" --> "0..*" Pet : nuôi
-Customer "1" --> "0..*" Appointment : đặt
+Customer "1" --> "0..*" Pet : sở hữu
+Customer "1" --> "0..*" Appointment : đặt lịch
+Customer "0..1" --> "0..*" ShopOrder : đặt mua
 Pet "1" --> "0..*" Appointment : được chăm sóc
-Service "1" --> "0..*" Appointment : thuộc về
-Staff "1" --> "0..*" Appointment : thực hiện
-Appointment "1" --> "0..1" Review : nhận
-Appointment "1" --> "0..*" Notification : phát sinh
+Staff "1" --> "0..*" Appointment : phụ trách
+Appointment "1" *-- "1..*" AppointmentServiceItem : gồm các dịch vụ
+Service "1" --> "0..*" AppointmentServiceItem : chi tiết
+DiscountCode "0..1" <-- "0..*" Appointment : áp dụng
+DiscountCode "0..1" <-- "0..*" ShopOrder : áp dụng
+ShopOrder "1" *-- "1..*" ShopOrderItem : gồm sản phẩm
+Product "1" --> "0..*" ShopOrderItem : chi tiết đơn
+Product "1" --> "0..*" InventoryLog : ghi nhật ký kho
+User "0..1" --> "0..*" InventoryLog : thực hiện
+Appointment "1" --> "0..1" Review : nhận đánh giá
 Pet "1" --> "0..*" GalleryItem : có ảnh
-User "0..1" -- "0..1" Staff : tài khoản của
-Appointment ..> AppointmentStatus
-Review ..> ReviewStatus
-Staff ..> StaffRole
-User ..> UserRole
+Staff "0..1" -- "0..*" User : tài khoản quản trị
 @enduml
 
 @startuml 03_class_php
@@ -323,222 +372,205 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
+skinparam TitleFontColor #E86A10
 skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
-skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
+  BackgroundColor #FFFFFF
+  BorderColor #1a3d1a
+  HeaderBackgroundColor #EFFDF0
 }
 skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
+  BackgroundColor #FAFFF9
+  BorderColor #1a3d1a
 }
-skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
-}
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ lớp – Tầng xử lý PHP (includes, api, repository)
+
+title Sơ đồ lớp – Kiến trúc MVC & Repository (PHP 8.2)
 hide empty members
-package "includes" {
+
+package "config & includes" {
   class Database {
-    - pdo : PDO
+    - instance : PDO
     + getConnection() : PDO
   }
   class Auth {
     + login(username, password) : bool
     + logout()
-    + requireRole(roles)
+    + check() : bool
+    + requireRole(allowedRoles)
     + csrfToken() : string
     + verifyCsrf(token) : bool
   }
   class Validator {
     + required(value) : bool
     + phone(value) : bool
+    + email(value) : bool
     + futureDate(value) : bool
-    + escape(text) : string
   }
-  class Mailer {
-    + send(to, subject, body) : bool
+  class Functions <<helper>> {
+    + e(value) : string
+    + format_currency(amount) : string
+    + csrf_token() : string
+    + verify_csrf(token) : bool
   }
 }
+
+package "models" {
+  class Service
+  class Appointment
+  class Product
+  class Review
+  class User
+}
+
 package "repository" {
   class ServiceRepository {
     + findActive() : array
+    + findAll() : array
+    + findById(id, activeOnly) : ?array
+    + findByIds(ids) : array
+    + findByNames(names) : array
+    + defaultImageFor(name, isPackage) : string
+  }
+  class AppointmentRepository {
+    + createWithSummary(data) : array
+    + create(data) : int
+    + findAll(status) : array
+    + updateStatus(id, status) : bool
   }
   class SlotRepository {
     + freeSlots(date, serviceId) : array
   }
-  class AppointmentRepository {
+  class DiscountRepository {
+    + findAll(search, appliesTo) : array
+    + findByCode(code, forUpdate) : ?array
+    + validateAndCalculate(code, amount, context, forUpdate) : array
+    + incrementUsage(id) : bool
     + create(data) : int
-    + updateStatus(id, status)
-    + reschedule(id, newStart)
-    + findByStatus(status) : array
+    + update(id, data) : bool
+    + toggleActive(id) : bool
+    + delete(id) : bool
+  }
+  class ProductRepository {
+    + findAll(cat, lowStock, search, activeOnly) : array
+    + findById(id) : ?array
+    + findCriticalLowStock() : array
+    + getStats() : array
+    + create(data) : int
+    + update(id, data) : bool
+    + delete(id) : bool
+    + adjustStock(productId, type, qty, note, by) : bool
+    + getLogs(productId, limit) : array
   }
   class CustomerRepository {
-    + findOrCreate(data) : int
-  }
-  class PetRepository {
-    + findOrCreate(customerId, data) : int
+    + findById(customerId) : ?array
+    + updateProfile(customerId, data) : bool
+    + changePassword(customerId, curr, new) : bool
+    + getPets(customerId) : array
+    + createPet(customerId, data) : int
+    + updatePet(customerId, petId, data) : bool
+    + deletePet(customerId, petId) : bool
+    + getAppointments(customerId) : array
+    + cancelAppointment(customerId, appId) : bool
+    + submitReview(customerId, appId, rating, content) : int
+    + getShopOrders(phone, customerId) : array
+    + getActivePromos() : array
   }
   class ReviewRepository {
-    + create(data)
     + findApproved() : array
-    + setStatus(id, status)
+    + create(appointmentId, rating, content) : int
   }
-}
-package "api" {
-  class ServicesApi
-  class SlotsApi
-  class AppointmentsApi {
-    + handlePost()
-  }
-  class ReviewsApi
-}
-package "admin" {
-  class AdminAppointments
-  class AdminServices
-  class AdminReviews
 }
 
-ServicesApi ..> ServiceRepository
-SlotsApi ..> SlotRepository
-AppointmentsApi ..> Validator
-AppointmentsApi ..> Auth : CSRF
-AppointmentsApi ..> CustomerRepository
-AppointmentsApi ..> PetRepository
-AppointmentsApi ..> AppointmentRepository
-AppointmentsApi ..> Mailer
-ReviewsApi ..> ReviewRepository
-ReviewsApi ..> Validator
-AdminAppointments ..> Auth
-AdminAppointments ..> AppointmentRepository
-AdminAppointments ..> Mailer
-AdminServices ..> Auth
-AdminServices ..> ServiceRepository
-AdminReviews ..> Auth
-AdminReviews ..> ReviewRepository
+package "controllers" {
+  class AppointmentController {
+    + handleApiRequest()
+    + handleSlotsRequest()
+    + listAppointments(status) : array
+    + updateStatus(id, status) : bool
+  }
+  class ServiceController {
+    + handleApiRequest()
+    + getAllActive() : array
+  }
+  class ShopController {
+    + handleOrderApiRequest()
+    + getProducts(cat, low, search) : array
+    + getCriticalAlerts() : array
+    + getStats() : array
+  }
+  class AuthController {
+    + handleCustomerApiRequest()
+    + adminLogin(username, password) : ?array
+    + adminLogout()
+  }
+  class ReviewController {
+    + handleApiRequest()
+    + getApprovedReviews() : array
+  }
+  class AIController {
+    + handleChatRequest()
+  }
+}
+
+AppointmentController --> AppointmentRepository
+AppointmentController --> ServiceRepository
+AppointmentController --> SlotRepository
+AppointmentController --> Validator
+AppointmentRepository --> ServiceRepository
+AppointmentRepository --> DiscountRepository
+
+ServiceController --> ServiceRepository
+ShopController --> ProductRepository
+ShopController --> DiscountRepository
+ShopController --> Validator
+ReviewController --> ReviewRepository
+AuthController --> Validator
+
 ServiceRepository ..> Database
-SlotRepository ..> Database
 AppointmentRepository ..> Database
+SlotRepository ..> Database
+DiscountRepository ..> Database
+ProductRepository ..> Database
 CustomerRepository ..> Database
-PetRepository ..> Database
 ReviewRepository ..> Database
+Auth ..> Database
+AuthController ..> Database
 @enduml
 
 @startuml 04_er_mysql
 skinparam defaultFontName DejaVu Sans
-skinparam defaultFontSize 12
+skinparam defaultFontSize 11
 skinparam shadowing false
-skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam roundCorner 10
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
+skinparam TitleFontColor #E86A10
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 55
 skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
+  BackgroundColor #FFFFFF
+  BorderColor #1a3d1a
+  HeaderBackgroundColor #EFFDF0
 }
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
-skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
-}
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
-}
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ ER – Cơ sở dữ liệu MySQL (pawnest_db)
+
+title Sơ đồ ER – Cơ sở dữ liệu MySQL 8 (pawnest_db – 15 bảng chuẩn 3NF)
 hide circle
-skinparam linetype polyline
+
 entity "customers" as customers {
   * id : INT <<PK>>
   --
   * full_name : VARCHAR(100)
-  * phone : VARCHAR(15)
-  email : VARCHAR(100)
+  * phone : VARCHAR(15) <<UNIQUE>>
+  email : VARCHAR(100) <<UNIQUE>>
+  password_hash : VARCHAR(255)
   address : VARCHAR(255)
   consent_at : DATETIME
-  created_at : DATETIME
+  * is_active : TINYINT(1)
+  * created_at : DATETIME
 }
+
 entity "pets" as pets {
   * id : INT <<PK>>
   --
@@ -549,17 +581,9 @@ entity "pets" as pets {
   birth_date : DATE
   weight_kg : DECIMAL(5,2)
   note : TEXT
+  * created_at : DATETIME
 }
-entity "services" as services {
-  * id : INT <<PK>>
-  --
-  * name : VARCHAR(100)
-  description : TEXT
-  * duration_min : INT
-  * price : DECIMAL(12,0)
-  * is_package : TINYINT(1)
-  * is_active : TINYINT(1)
-}
+
 entity "staff" as staff {
   * id : INT <<PK>>
   --
@@ -569,68 +593,207 @@ entity "staff" as staff {
   photo : VARCHAR(255)
   * is_active : TINYINT(1)
 }
+
+entity "users" as users {
+  * id : INT <<PK>>
+  --
+  staff_id : INT <<FK>>
+  * username : VARCHAR(50) <<UNIQUE>>
+  full_name : VARCHAR(100)
+  email : VARCHAR(100)
+  * password_hash : VARCHAR(255)
+  * role : ENUM
+  * is_active : TINYINT(1)
+  last_login_at : DATETIME
+  * created_at : DATETIME
+}
+
+entity "services" as services {
+  * id : INT <<PK>>
+  --
+  * name : VARCHAR(100)
+  description : TEXT
+  image : VARCHAR(500)
+  * duration_min : INT
+  * price : DECIMAL(12,0)
+  * is_package : TINYINT(1)
+  * is_active : TINYINT(1)
+  * created_at : DATETIME
+}
+
+entity "discount_codes" as discounts {
+  * id : INT <<PK>>
+  --
+  * code : VARCHAR(40) <<UNIQUE>>
+  description : VARCHAR(255)
+  * discount_type : ENUM
+  * discount_value : DECIMAL(12,2)
+  max_discount : DECIMAL(12,0)
+  * min_order_amount : DECIMAL(12,0)
+  * applies_to : ENUM
+  usage_limit : INT
+  * used_count : INT
+  starts_at : DATETIME
+  expires_at : DATETIME
+  * is_active : TINYINT(1)
+  * created_at : DATETIME
+}
+
 entity "appointments" as appointments {
   * id : INT <<PK>>
   --
   * customer_id : INT <<FK>>
   * pet_id : INT <<FK>>
-  * service_id : INT <<FK>>
   * staff_id : INT <<FK>>
+  discount_id : INT <<FK>>
   * start_at : DATETIME
   * end_at : DATETIME
   * status : ENUM
+  * payment_method : ENUM
+  * payment_status : ENUM
+  payment_ref : VARCHAR(50)
+  * subtotal_price : DECIMAL(12,0)
+  discount_code : VARCHAR(40)
+  * discount_amount : DECIMAL(12,0)
+  * total_price : DECIMAL(12,0)
   note : TEXT
-  source : VARCHAR(20)
-  created_at : DATETIME
-  ..
-  UNIQUE (staff_id, start_at)
+  * source : VARCHAR(20)
+  * created_at : DATETIME
 }
+
+entity "appointment_services" as app_services {
+  * id : INT <<PK>>
+  --
+  * appointment_id : INT <<FK, UQ>>
+  * service_id : INT <<FK, UQ>>
+  * service_name : VARCHAR(150)
+  * price : DECIMAL(12,0)
+  * duration_min : INT
+  * created_at : DATETIME
+}
+
 entity "reviews" as reviews {
   * id : INT <<PK>>
   --
-  * appointment_id : INT <<FK>> <<UNIQUE>>
-  * rating : TINYINT
+  * appointment_id : INT <<FK, UNIQUE>>
+  * rating : TINYINT <<CHECK 1..5>>
   content : TEXT
   * status : ENUM
-  created_at : DATETIME
+  * created_at : DATETIME
 }
+
 entity "gallery" as gallery {
   * id : INT <<PK>>
   --
   * pet_id : INT <<FK>>
   image_before : VARCHAR(255)
   image_after : VARCHAR(255)
+  caption : VARCHAR(255)
   * has_consent : TINYINT(1)
   * is_visible : TINYINT(1)
+  * created_at : DATETIME
 }
-entity "users" as users {
-  * id : INT <<PK>>
-  --
-  staff_id : INT <<FK>>
-  * username : VARCHAR(50) <<UNIQUE>>
-  * password_hash : VARCHAR(255)
-  * role : ENUM
-  last_login_at : DATETIME
-}
+
 entity "notifications" as notifications {
   * id : INT <<PK>>
   --
   * appointment_id : INT <<FK>>
-  * channel : VARCHAR(20)
-  * type : VARCHAR(30)
-  sent_at : DATETIME
-  * status : VARCHAR(20)
+  * channel : ENUM
+  * type : ENUM
+  recipient : VARCHAR(100)
+  message : TEXT
+  * sent_at : DATETIME
+  * status : ENUM
+}
+
+entity "products" as products {
+  * id : INT <<PK>>
+  --
+  * sku : VARCHAR(50) <<UNIQUE>>
+  * name : VARCHAR(255)
+  * category : ENUM
+  * price : DECIMAL(12,0)
+  * cost_price : DECIMAL(12,0)
+  * stock_quantity : INT
+  * min_stock : INT
+  * unit : VARCHAR(50)
+  image : VARCHAR(500)
+  description : TEXT
+  * is_critical : TINYINT(1)
+  * status : ENUM
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity "inventory_logs" as inv_logs {
+  * id : INT <<PK>>
+  --
+  * product_id : INT <<FK>>
+  user_id : INT <<FK>>
+  * change_type : ENUM
+  * quantity : INT
+  * stock_before : INT
+  * stock_after : INT
+  note : VARCHAR(255)
+  * created_by : VARCHAR(100)
+  * created_at : DATETIME
+}
+
+entity "shop_orders" as shop_orders {
+  * id : INT <<PK>>
+  --
+  * order_code : VARCHAR(40) <<UNIQUE>>
+  customer_id : INT <<FK>>
+  discount_id : INT <<FK>>
+  * customer_name : VARCHAR(100)
+  * customer_phone : VARCHAR(20)
+  customer_address : VARCHAR(255)
+  * subtotal_amount : DECIMAL(12,0)
+  discount_code : VARCHAR(40)
+  * discount_amount : DECIMAL(12,0)
+  * total_amount : DECIMAL(12,0)
+  * payment_method : ENUM
+  * payment_status : ENUM
+  payment_ref : VARCHAR(50)
+  * order_status : ENUM
+  notes : TEXT
+  * created_at : DATETIME
+}
+
+entity "shop_order_items" as order_items {
+  * id : INT <<PK>>
+  --
+  * order_id : INT <<FK>>
+  * product_id : INT <<FK>>
+  * product_name : VARCHAR(255)
+  * quantity : INT
+  * unit_price : DECIMAL(12,0)
+  * line_total : DECIMAL(12,0)
 }
 
 customers ||--o{ pets : "sở hữu"
-customers ||--o{ appointments : "đặt"
+customers ||--o{ appointments : "đặt lịch"
+customers |o--o{ shop_orders : "đặt mua"
+
 pets ||--o{ appointments : "được chăm sóc"
-services ||--o{ appointments : "áp dụng"
-staff ||--o{ appointments : "thực hiện"
-appointments ||--o| reviews : "nhận"
-appointments ||--o{ notifications : "phát sinh"
-pets ||--o{ gallery : "có ảnh"
-staff |o--o| users : "có tài khoản"
+pets ||--o{ gallery : "ảnh trước/sau"
+
+staff ||--o{ appointments : "phụ trách"
+staff |o--o{ users : "tài khoản"
+
+discounts |o--o{ appointments : "áp mã"
+discounts |o--o{ shop_orders : "áp mã"
+
+appointments ||--|{ app_services : "chọn nhiều DV"
+services ||--o{ app_services : "chi tiết"
+
+appointments ||--o| reviews : "đánh giá"
+appointments ||--o{ notifications : "thông báo"
+
+shop_orders ||--|{ order_items : "gồm SP"
+products ||--o{ order_items : "thuộc đơn"
+products ||--o{ inv_logs : "nhập/xuất"
+users |o--o{ inv_logs : "thao tác"
 @enduml
 
 @startuml 05_seq_dat_lich
@@ -638,104 +801,91 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
+skinparam TitleFontColor #E86A10
 skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
-}
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
+  ParticipantBackgroundColor #EFFDF0
+  ParticipantBorderColor #1a3d1a
+  LifeLineBorderColor #1a3d1a
+  ActorBackgroundColor #FFF8EE
+  ActorBorderColor #E86A10
 }
 skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
+  BackgroundColor #FFF8EE
+  BorderColor #E86A10
 }
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ tuần tự – Khách đặt lịch hẹn (AJAX + PHP + MySQL)
-autonumber
-actor "Khách" as K
-participant "Trình duyệt\n(dat-lich.php + booking.js)" as B
-participant "api/slots.php" as S
-participant "api/appointments.php" as A
-database "MySQL" as DB
-participant "PHPMailer\n(Email / Zalo)" as M
 
-K -> B : Chọn dịch vụ và ngày hẹn
+title Sơ đồ tuần tự – Khách đặt lịch nhiều dịch vụ & Mã giảm giá
+autonumber
+actor "Khách hàng" as K
+participant "Trình duyệt\n(dich-vu / dat-lich / booking.js)" as B
+participant "api/slots.php\n(AppointmentController)" as S
+participant "api/discount_validate.php\n(DiscountRepository)" as D
+participant "api/appointments.php\n(AppointmentController)" as A
+participant "AppointmentRepository" as R
+database "MySQL 8\n(pawnest_db)" as DB
+participant "VietQR\n(img.vietqr.io)" as QR
+
+K -> B : Tích chọn nhiều dịch vụ (service_ids[]) & ngày hẹn
 activate B
 B -> S : fetch GET /api/slots.php?date=&service_id=
 activate S
-S -> DB : SELECT lịch đã đặt và giờ làm việc (PDO prepared)
+S -> DB : SELECT khung giờ đã đặt (status != cancelled)
 DB --> S : danh sách giờ bận
-S --> B : JSON các khung giờ còn trống
+S --> B : JSON khung giờ còn trống & số chỗ
 deactivate S
-B --> K : Hiển thị các giờ còn trống
-K -> B : Chọn giờ, điền tên, SĐT, tên bé, loại thú cưng
-B -> B : Kiểm tra dữ liệu bằng JavaScript
-alt dữ liệu không hợp lệ
-  B --> K : Hiện lỗi ngay dưới ô nhập
-else dữ liệu hợp lệ
-  B -> A : fetch POST /api/appointments.php (kèm token CSRF)
+B --> K : Hiển thị tổng thời lượng, tạm tính & khung giờ
+
+opt Khách nhập mã giảm giá
+  K -> B : Nhập code giảm giá & bấm "Áp dụng"
+  B -> D : fetch POST /api/discount_validate.php\n{code, amount, context: 'service'}
+  activate D
+  D -> DB : SELECT * FROM discount_codes WHERE code = ?
+  DB --> D : thông tin voucher
+  D --> B : JSON (discount_amount, final_amount) hoặc lỗi 400
+  deactivate D
+end
+
+K -> B : Điền thông tin bé, chủ nuôi, chọn thanh toán & Gửi
+B -> B : Kiểm tra SĐT 10 số, >= 1 dịch vụ (JS)
+alt Dữ liệu không hợp lệ
+  B --> K : Hiển thị cảnh báo lỗi trên form
+else Hợp lệ
+  B -> A : fetch POST /api/appointments.php\n{service_ids[], discount_code, payment_method, ...}
   activate A
-  A -> A : Kiểm tra lại dữ liệu, CSRF, giới hạn tần suất
-  A -> DB : BEGIN
-  A -> DB : Tìm hoặc tạo customers và pets
-  A -> DB : Chọn nhân sự còn trống
-  A -> DB : INSERT appointments (status = pending)
-  alt trùng UNIQUE (staff_id, start_at)
-    DB --> A : lỗi duplicate key
-    A -> DB : ROLLBACK
-    A --> B : 409 Khung giờ đã có người đặt
-    B --> K : Báo chọn giờ khác
-  else lưu thành công
-    DB --> A : id lịch hẹn
-    A -> DB : COMMIT
-    A -> M : Gửi tin xác nhận đã nhận lịch
-    M --> A : Kết quả gửi (ghi vào notifications)
-    A --> B : 201 Created + thông tin lịch hẹn
-    deactivate A
-    B --> K : Hiện xác nhận: tên bé, dịch vụ, giờ, ngày DD/MM/YYYY
+  A -> DB : ServiceRepository::findByIds(service_ids)
+  A -> R : createWithSummary(data)
+  activate R
+  R -> DB : BEGIN TRANSACTION
+  R -> DB : Tìm/tạo customers & pets
+  opt Có discount_code
+    R -> DB : SELECT ... FROM discount_codes FOR UPDATE
+    alt Mã hết lượt / không đủ điều kiện
+      R -> DB : ROLLBACK
+      R --> A : throw InvalidArgumentException
+      A --> B : 400 Bad Request
+      B --> K : Thông báo lỗi mã giảm giá
+    end
+  end
+  R -> DB : Chọn staff khả dụng tại start_at
+  R -> DB : INSERT appointments (discount_id, subtotal, total_price)
+  loop Với từng dịch vụ đã chọn
+    R -> DB : INSERT appointment_services
+  end
+  opt Đã áp mã giảm giá
+    R -> DB : UPDATE discount_codes SET used_count = used_count + 1
+  end
+  R -> DB : INSERT notifications (channel='zalo', type='confirm')
+  R -> DB : COMMIT
+  R --> A : {appointment_id, total_price, total_duration}
+  deactivate R
+  A --> B : 201 Created + dữ liệu VietQR (đúng total_price)
+  deactivate A
+  B --> K : Hiện thông báo thành công (#appointment_id)
+  opt payment_method == 'bank_transfer'
+    B -> QR : Tải ảnh QR theo amount sau giảm giá
+    QR --> K : Hiển thị Modal Quét mã VietQR
   end
 end
 deactivate B
@@ -746,95 +896,53 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
+skinparam TitleFontColor #E86A10
 skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
-}
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
+  ParticipantBackgroundColor #EFFDF0
+  ParticipantBorderColor #1a3d1a
+  LifeLineBorderColor #1a3d1a
+  ActorBackgroundColor #FFF8EE
+  ActorBorderColor #E86A10
 }
 skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
+  BackgroundColor #FFF8EE
+  BorderColor #E86A10
 }
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ tuần tự – Lễ tân xử lý lịch hẹn
+
+title Sơ đồ tuần tự – Lễ tân / Admin xử lý Lịch hẹn & Thanh toán
 autonumber
-actor "Lễ tân" as L
+actor "Lễ tân / Admin" as L
 participant "admin/appointments.php" as P
 participant "includes/auth.php" as Au
-database "MySQL" as DB
-participant "PHPMailer" as M
-actor "Khách" as K
+participant "AppointmentRepository" as R
+database "MySQL 8" as DB
 
-L -> P : Mở danh sách lịch chờ xác nhận
+L -> P : Mở trang Quản lý lịch hẹn (?status=...)
 activate P
-P -> Au : requireRole(receptionist, admin)
-Au --> P : hợp lệ
-P -> DB : SELECT appointments WHERE status = 'pending'
-DB --> P : danh sách lịch
-P --> L : Hiển thị danh sách
-L -> P : Bấm Xác nhận / Đổi giờ / Hủy (POST + CSRF)
-P -> Au : verifyCsrf(token)
-Au --> P : hợp lệ
-alt Xác nhận
-  P -> DB : UPDATE status = 'confirmed'
-  P -> M : Gửi tin xác nhận lịch
-  M --> K : Email / Zalo xác nhận
-else Đổi giờ
-  P -> DB : Kiểm tra trùng giờ rồi UPDATE start_at
-  P -> M : Gửi tin đổi lịch
-  M --> K : Email / Zalo báo giờ mới
-else Hủy
-  P -> DB : UPDATE status = 'cancelled'
-  P -> M : Gửi tin hủy lịch
-  M --> K : Email / Zalo báo hủy
+P -> Au : requireRole(['admin', 'receptionist'])
+Au --> P : Hợp lệ
+P -> R : findAll(statusFilter)
+activate R
+R -> DB : SELECT appointments JOIN customers, pets, staff
+R -> DB : SELECT appointment_services WHERE appointment_id IN (...)
+DB --> R : danh sách lịch kèm nhiều dịch vụ, giảm giá & tổng tiền
+R --> P : dữ liệu chi tiết
+deactivate R
+P --> L : Hiển thị bảng lịch hẹn (badges dịch vụ, mã giảm, QR status)
+
+L -> P : Bấm Duyệt / Xong / Hủy / Xác nhận thanh toán (POST)
+alt Xác nhận thanh toán QR (mark_paid)
+  P -> DB : UPDATE appointments SET payment_status = 'paid'
+  P --> L : Thông báo đã xác nhận thanh toán #id
+else Đổi trạng thái (confirmed / done / cancelled)
+  P -> R : updateStatus(appId, newStatus)
+  R -> DB : UPDATE appointments SET status = ? WHERE id = ?
+  DB --> R : thành công
+  R --> P : true
+  P --> L : Cập nhật trạng thái lịch hẹn #id thành công
 end
-P -> DB : INSERT notifications (kết quả gửi)
-P --> L : Thông báo kết quả
 deactivate P
 @enduml
 
@@ -843,98 +951,61 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
+skinparam TitleFontColor #E86A10
 skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
-}
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
+  ParticipantBackgroundColor #EFFDF0
+  ParticipantBorderColor #1a3d1a
+  LifeLineBorderColor #1a3d1a
+  ActorBackgroundColor #FFF8EE
+  ActorBorderColor #E86A10
 }
 skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
+  BackgroundColor #FFF8EE
+  BorderColor #E86A10
 }
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ tuần tự – Đăng nhập trang quản trị
+
+title Sơ đồ tuần tự – Đăng nhập Quản trị & Quản lý User (/admin)
 autonumber
-actor "Nhân viên" as U
+actor "Admin / Lễ tân" as U
 participant "admin/login.php" as L
 participant "includes/auth.php" as A
-database "MySQL" as DB
+participant "admin/users.php" as UM
+database "MySQL 8" as DB
 
+== Đăng nhập hệ thống quản trị ==
 U -> L : Mở trang đăng nhập
-L -> A : csrfToken()
-A --> L : token lưu trong session
 L --> U : Hiển thị form đăng nhập
-U -> L : Nhập tên đăng nhập, mật khẩu (POST)
-L -> A : verifyCsrf(token)
-alt token sai
-  A --> L : không hợp lệ
-  L --> U : Báo lỗi, tải lại form
-else token đúng
-  L -> A : login(username, password)
-  A -> DB : SELECT * FROM users WHERE username = ? (PDO)
-  DB --> A : bản ghi người dùng
-  alt tài khoản đang bị khóa tạm
-    A --> L : bị khóa
-    L --> U : Báo thử lại sau
-  else không bị khóa
-    A -> A : password_verify(password, password_hash)
-    alt mật khẩu đúng
-      A -> A : session_regenerate_id(true), lưu role vào session
-      A -> DB : UPDATE last_login_at
-      A --> L : thành công
-      L --> U : Chuyển đến dashboard theo vai trò
-    else mật khẩu sai
-      A -> A : Tăng số lần sai (khóa tạm sau nhiều lần)
-      A --> L : thất bại
-      L --> U : Báo sai thông tin đăng nhập
-    end
+U -> L : Nhập username, password (POST)
+L -> A : Auth::login(username, password)
+A -> DB : SELECT id, staff_id, username, password_hash, role, is_active\nFROM users WHERE username = ?
+DB --> A : bản ghi user
+alt Tài khoản bị khóa (is_active = 0)
+  A --> L : false
+  L --> U : Báo tài khoản không hợp lệ / bị khóa
+else Tài khoản hoạt động
+  A -> A : password_verify(password, password_hash)
+  alt Mật khẩu đúng
+    A -> A : session_regenerate_id(true), lưu role & user_id
+    A -> DB : UPDATE users SET last_login_at = NOW()
+    A --> L : true
+    L --> U : Chuyển hướng /admin/dashboard.php
+  else Mật khẩu sai
+    A --> L : false
+    L --> U : Báo sai tài khoản hoặc mật khẩu
   end
 end
+
+== Quản lý Người dùng (Chỉ Admin) ==
+U -> UM : Mở /admin/users.php (?tab=customers | staff)
+UM -> A : Auth::requireRole(['admin'])
+A --> UM : Hợp lệ (role = admin)
+UM -> DB : SELECT customers (kèm số pets, appointments) / users
+DB --> UM : Danh sách người dùng
+U -> UM : Thêm / Sửa / Đổi quyền / Khóa tài khoản (toggle is_active)
+UM -> DB : INSERT / UPDATE customers hoặc users
+UM --> U : Cập nhật giao diện & thông báo thành công
 @enduml
 
 @startuml 08_seq_danh_gia
@@ -942,94 +1013,60 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
+skinparam TitleFontColor #E86A10
 skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
-}
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
+  ParticipantBackgroundColor #EFFDF0
+  ParticipantBorderColor #1a3d1a
+  LifeLineBorderColor #1a3d1a
+  ActorBackgroundColor #FFF8EE
+  ActorBorderColor #E86A10
 }
 skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
+  BackgroundColor #FFF8EE
+  BorderColor #E86A10
 }
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ tuần tự – Gửi và duyệt đánh giá
+
+title Sơ đồ tuần tự – Khách hàng gửi Đánh giá (Hồ sơ) & Admin kiểm duyệt
 autonumber
-actor "Khách" as K
-participant "Trang đánh giá\n(danh-gia.php + JS)" as P
-participant "api/reviews.php" as R
-database "MySQL" as DB
-actor "Quản lý" as Q
+actor "Khách hàng" as K
+participant "ho-so.php\n(?tab=appointments)" as HS
+participant "CustomerRepository" as CR
+database "MySQL 8" as DB
+actor "Admin / Lễ tân" as Q
 participant "admin/reviews.php" as AR
+participant "api/reviews.php" as API
 
-== Gửi đánh giá ==
-K -> P : Mở liên kết đánh giá trong tin nhắn (kèm mã)
-K -> P : Chọn số sao và nhập nhận xét
-P -> R : fetch POST /api/reviews.php
-activate R
-R -> DB : Kiểm tra lịch hẹn có status = 'done' và chưa có đánh giá
-DB --> R : kết quả
-alt không hợp lệ (chưa hoàn thành / đã đánh giá / mã sai)
-  R --> P : 400 Lỗi
-  P --> K : Báo lỗi cụ thể
-else hợp lệ
-  R -> DB : INSERT reviews (status = 'pending')
-  R --> P : 201 Đã nhận
-  P --> K : Cảm ơn, đánh giá chờ duyệt
+== Gửi đánh giá từ Hồ sơ Khách hàng ==
+K -> HS : Mở lịch hẹn đã hoàn thành (status = 'done')
+K -> HS : Bấm "Đánh giá dịch vụ", chọn 1-5 sao & nhập nhận xét
+HS -> HS : verify_csrf(csrf_token)
+HS -> CR : submitReview(customerId, appointmentId, rating, content)
+activate CR
+CR -> DB : Kiểm tra appointments (id, customer_id, status = 'done')
+CR -> DB : Kiểm tra reviews chưa tồn tại cho appointment_id
+alt Chưa hoàn thành hoặc đã đánh giá
+  CR --> HS : throw InvalidArgumentException
+  HS --> K : Hiển thị cảnh báo lỗi
+else Hợp lệ
+  CR -> DB : INSERT INTO reviews (appointment_id, rating, content, status='approved')
+  CR --> HS : review_id
+  deactivate CR
+  HS --> K : Hiển thị cảm ơn & sao đánh giá ngay trên lịch hẹn
 end
-deactivate R
 
-== Duyệt đánh giá ==
-Q -> AR : Mở danh sách đánh giá chờ duyệt
-AR -> DB : SELECT reviews WHERE status = 'pending'
-DB --> AR : danh sách
-Q -> AR : Chọn Hiển thị hoặc Ẩn
-AR -> DB : UPDATE reviews SET status = 'approved' hoặc 'hidden'
-AR --> Q : Cập nhật thành công
+== Kiểm duyệt đánh giá (Admin) ==
+Q -> AR : Mở /admin/reviews.php
+AR -> DB : SELECT reviews JOIN appointments, customers, pets, services
+DB --> AR : Danh sách đánh giá
+Q -> AR : Chọn "Duyệt hiển thị" hoặc "Ẩn đánh giá"
+AR -> DB : UPDATE reviews SET status = 'approved' / 'hidden'
+AR --> Q : Thông báo cập nhật thành công
+
+== API công khai ==
+API -> DB : ReviewRepository::findApproved() (status = 'approved')
+DB --> API : Danh sách đánh giá đã duyệt
 @enduml
 
 @startuml 09_activity_dat_lich
@@ -1037,111 +1074,71 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
-skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
+skinparam TitleFontColor #E86A10
 skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
   BackgroundColor #FFF8EE
-  BorderColor #8A5A44
+  BorderColor #E86A10
+  DiamondBackgroundColor #EFFDF0
+  DiamondBorderColor #1a3d1a
 }
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
-}
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ hoạt động – Quy trình đặt lịch và chăm sóc
-|Khách|
+
+title Sơ đồ hoạt động – Quy trình Đặt lịch nhiều dịch vụ, Giảm giá & Chăm sóc
+|Khách hàng|
 start
-:Chọn dịch vụ / gói;
-:Chọn ngày hẹn;
-|Website|
-:Tra khung giờ trống (AJAX);
-|Khách|
+:Xem dịch vụ ảnh thật (dich-vu.php)\nhoặc form đặt lịch (dat-lich.php / index.php);
+:Tích chọn 1 hoặc nhiều dịch vụ mong muốn;
+|Hệ thống (JS + API + MySQL)|
+:Cộng dồn tổng thời lượng & tạm tính tiền;
+:Tra khung giờ trống (GET /api/slots.php);
+|Khách hàng|
+if (Có nhập mã giảm giá?) then (có)
+  :Nhập mã voucher & bấm "Áp dụng";
+  |Hệ thống (JS + API + MySQL)|
+  :Kiểm tra hợp lệ qua /api/discount_validate.php;
+  if (Mã hợp lệ?) then (có)
+    :Trừ tiền giảm & cập nhật tổng thanh toán;
+  else (không)
+    :Báo lý do không hợp lệ (hết hạn / chưa đủ đơn tối thiểu);
+  endif
+endif
+|Khách hàng|
+:Điền tên, SĐT, tên bé, loài, chọn ngày/giờ & phương thức thanh toán;
 repeat
-  :Chọn giờ và điền thông tin\n(tên, SĐT, tên bé, loại thú cưng);
-  |Website|
-  :JavaScript kiểm tra dữ liệu;
-  if (Dữ liệu hợp lệ?) then (không)
-    :Hiện lỗi cụ thể;
+  |Hệ thống (JS + API + MySQL)|
+  :Kiểm tra dữ liệu (JS + Validator PHP);
+  if (Hợp lệ & còn nhân sự trống?) then (không)
+    :Hiển thị lỗi cụ thể;
+    |Khách hàng|
+    :Điều chỉnh thông tin hoặc khung giờ;
   else (có)
-    :Gửi yêu cầu đến PHP;
-    :PHP kiểm tra lại và kiểm tra trùng giờ;
-    if (Khung giờ còn trống?) then (có)
-      :Lưu lịch hẹn (pending);
-      :Gửi tin xác nhận đã nhận lịch;
-    else (không)
-      :Báo khung giờ đã có người đặt;
+    :BEGIN Transaction;
+    :Lưu appointments + nhiều dòng appointment_services\n+ tăng used_count mã giảm giá;
+    :COMMIT Transaction (status = pending);
+    if (Chọn chuyển khoản VietQR?) then (có)
+      :Mở Modal VietQR đúng số tiền sau giảm;
     endif
   endif
-  |Khách|
-repeat while (Chưa đặt được lịch?) is (đúng) not (đã xong)
-:Nhận thông báo đã đặt lịch;
-|Lễ tân|
-:Xem lịch chờ xác nhận;
-if (Xác nhận lịch?) then (có)
-  :Chuyển sang confirmed;
-  |Website|
-  :Gửi xác nhận và nhắc lịch\ntrước 24 giờ và 2 giờ;
-  |Khách|
-  if (Khách đến đúng hẹn?) then (có)
-    |Lễ tân|
-    :Ghi nhận khách đến;
+repeat while (Chưa đặt thành công?) is (đúng) not (đã xong)
+
+|Lễ tân / Quản trị|
+:Xem lịch chờ duyệt tại admin/appointments.php;
+if (Xác nhận phục vụ?) then (có)
+  :Chuyển sang confirmed (+ xác nhận thanh toán nếu đã CK);
+  |Khách hàng|
+  if (Đến đúng hẹn?) then (có)
     |Bác sĩ / Groomer|
-    :Thực hiện dịch vụ, ghi chú tình trạng bé;
-    :Chuyển sang done;
-    |Website|
-    :Gửi lời cảm ơn và mời đánh giá;
+    :Thực hiện đủ các dịch vụ trong lịch;
+    :Chuyển lịch sang done;
+    |Khách hàng|
+    :Vào Hồ sơ (ho-so.php) xem lịch sử & gửi đánh giá (1-5 sao);
   else (không)
-    |Lễ tân|
+    |Lễ tân / Quản trị|
     :Đánh dấu no_show;
   endif
-else (không)
-  :Hủy lịch (cancelled), gọi báo khách;
-  |Website|
-  :Gửi thông báo hủy;
+else (hủy)
+  :Chuyển lịch sang cancelled;
 endif
 stop
 @enduml
@@ -1151,79 +1148,33 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
-skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
+skinparam TitleFontColor #E86A10
 skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
   BackgroundColor #FFF8EE
-  BorderColor #8A5A44
+  BorderColor #E86A10
 }
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
-}
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ trạng thái – Lịch hẹn (Appointment)
+
+title Sơ đồ trạng thái – Lịch hẹn (Appointment) & Thanh toán
 hide empty description
-[*] --> Pending : Khách đặt lịch
-Pending --> Confirmed : Lễ tân xác nhận
-Pending --> Cancelled : Khách hoặc lễ tân hủy
-Confirmed --> Confirmed : Đổi giờ (không trùng lịch)
-Confirmed --> Cancelled : Hủy lịch
-Confirmed --> Done : Khách đến, hoàn thành dịch vụ
+
+[*] --> Pending : Khách đặt lịch nhiều dịch vụ\n(tại quầy hoặc VietQR)
+Pending --> Confirmed : Lễ tân / Admin duyệt lịch
+Pending --> Cancelled : Khách tự hủy tại ho-so.php\nhoặc Lễ tân hủy
+Confirmed --> Confirmed : Cập nhật thanh toán\n(payment_status = paid)
+Confirmed --> Done : Bác sĩ / Groomer hoàn thành các dịch vụ
+Confirmed --> Cancelled : Hủy lịch đột xuất
 Confirmed --> NoShow : Khách không đến
 Done --> [*]
 Cancelled --> [*]
 NoShow --> [*]
 
-state Pending : Chờ xác nhận
-state Confirmed : Đã xác nhận\n(nhắc lịch 24 giờ và 2 giờ)
-state Done : Hoàn thành\n(mời đánh giá)
+state Pending : Chờ xác nhận\n(Có thể tự hủy trong Hồ sơ khách hàng)
+state Confirmed : Đã xác nhận lịch hẹn\n(Sẵn sàng phục vụ tại phòng khám)
+state Done : Hoàn thành dịch vụ\n(Mở nút Đánh giá 1-5 sao & Đặt lại)
 state Cancelled : Đã hủy
-state NoShow : Không đến
+state NoShow : Khách không đến
 @enduml
 
 @startuml 11_state_danh_gia
@@ -1231,74 +1182,41 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
-skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
+skinparam TitleFontColor #E86A10
 skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
+  BackgroundColor #EFFDF0
+  BorderColor #1a3d1a
 }
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
-}
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
-}
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ trạng thái – Đánh giá (Review)
-hide empty description
-[*] --> Pending : Khách gửi đánh giá
-Pending --> Approved : Quản lý duyệt
-Pending --> Hidden : Quản lý ẩn
-Approved --> Hidden : Ẩn đánh giá
-Hidden --> Approved : Hiển thị lại
-Approved --> [*]
-Hidden --> [*]
 
-state Pending : Chờ duyệt
-state Approved : Đang hiển thị trên website
-state Hidden : Đã ẩn
+title Sơ đồ trạng thái – Kiểm duyệt Đánh giá & Tài khoản Người dùng
+hide empty description
+
+state "Vòng đời Đánh giá (Review)" as Rev {
+  [*] --> Approved : Khách gửi đánh giá từ Hồ sơ\n(hoặc lịch hẹn hoàn thành)
+  Pending --> Approved : Admin duyệt hiển thị
+  Pending --> Hidden : Admin ẩn đánh giá
+  Approved --> Hidden : Admin ẩn vi phạm / không phù hợp
+  Hidden --> Approved : Admin khôi phục hiển thị
+  Approved --> [*]
+  Hidden --> [*]
+
+  state Pending : Chờ kiểm duyệt
+  state Approved : Hiển thị công khai (/danh-gia.php & API)
+  state Hidden : Đã ẩn khỏi website
+}
+
+state "Trạng thái Tài khoản (Customer / User)" as Acc {
+  [*] --> Active : Đăng ký mới / Admin tạo tài khoản
+  Active --> Locked : Admin khóa tài khoản (is_active = 0)\n(Chặn đăng nhập với HTTP 403)
+  Locked --> Active : Admin mở khóa (is_active = 1)
+  Active --> [*]
+  Locked --> [*]
+
+  state Active : Đang hoạt động bình thường
+  state Locked : Tạm khóa truy cập
+}
 @enduml
 
 @startuml 12_component
@@ -1306,92 +1224,61 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
-skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
+skinparam TitleFontColor #E86A10
 skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
   BackgroundColor #FFF8EE
-  BorderColor #8A5A44
+  BorderColor #E86A10
 }
 skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
+  BackgroundColor #FAFFF9
+  BorderColor #1a3d1a
 }
 skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
+  BackgroundColor #EFFDF0
+  BorderColor #1a3d1a
 }
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ thành phần – Kiến trúc website PawNest
-left to right direction
-package "Trình duyệt (Client)" as CL {
-  [HTML5 + CSS3\n(claymorphism, Flexbox, Grid)] as UI
-  [JavaScript\nmain.js, booking.js] as JS
-}
-package "Web server (Apache / Nginx + PHP 8.1)" as SV {
-  [Trang công khai\n*.php] as PAGES
-  [API JSON\n/api] as API
-  [Trang quản trị\n/admin] as ADM
-  [includes\ndb, auth, validator] as INC
-  [PHPMailer] as MAILER
-}
-database "MySQL 8\n(InnoDB, utf8mb4)" as DB
-folder "uploads\n(ảnh thư viện)" as FS
-cloud "Email SMTP / Zalo ZNS / SMS" as MSG
-cloud "Google Maps, Facebook,\nInstagram, TikTok, Zalo" as EXT
 
-UI --> PAGES : HTTPS (GET)
-JS --> API : fetch (AJAX, JSON)
-UI --> ADM : HTTPS
-PAGES --> INC
-API --> INC
-ADM --> INC
-INC --> DB : PDO (prepared statement)
-ADM --> FS : tải ảnh lên
-PAGES --> FS : đọc ảnh
-API --> MAILER
-ADM --> MAILER
-MAILER --> MSG : SMTP / HTTP API
-UI ..> EXT : nhúng bản đồ, liên kết mạng xã hội
+title Sơ đồ thành phần – Kiến trúc MVC Website PawNest & CozyPaws
+left to right direction
+
+package "Trình duyệt (Client)" as CL {
+  [HTML5 + Tailwind + Claymorphism UI] as UI
+  [JS Modules\nmain.js, booking.js, Shop & AI Chat] as JS
+}
+
+package "Web Server (Apache 2.4 + PHP 8.2)" as SV {
+  [Trang công khai & Hồ sơ khách\nindex, dich-vu, dat-lich, cua-hang, ho-so...] as PAGES
+  [Trang Quản trị /admin\ndashboard, appointments, inventory,\nservices, users, discounts, gallery, reviews] as ADM
+  [API JSON Endpoints /api\nappointments, slots, services, discount_validate,\nshop_order, customer_auth, reviews, ai_chat] as API
+  [Controllers\nAppointment, Service, Shop,\nAuth, Review, AI] as CTRL
+  [Repositories & Models\nAppointment, Service, Slot, Discount,\nProduct, Customer, Review] as REPO
+  [Config, Auth & Helpers\ndatabase.php, app.php, auth.php, validator.php] as CFG
+}
+
+database "MySQL 8.0\n(pawnest_db - 15 bảng)" as DB
+folder "assets/img/uploads/services\n& assets/img/services" as FS
+cloud "VietQR API\n(img.vietqr.io)" as QR
+cloud "OpenRouter LLM API\n(PawBot AI)" as AI
+cloud "Pexels / Unsplash CDN\n& Google Maps" as EXT
+
+UI --> PAGES : HTTP GET/POST
+UI --> ADM : HTTP GET/POST
+JS --> API : fetch (JSON / AJAX)
+PAGES --> REPO
+PAGES --> CFG
+ADM --> REPO
+ADM --> CFG
+API --> CTRL
+CTRL --> REPO
+CTRL --> CFG
+REPO --> DB : PDO Prepared Statements
+ADM --> FS : Tải lên / lưu ảnh dịch vụ
+PAGES --> FS : Hiển thị ảnh cục bộ & fallback
+CTRL ..> AI : HTTPS REST API (PawBot)
+UI ..> QR : Sinh mã QR chuyển khoản
+UI ..> EXT : Tải ảnh dịch vụ thật & bản đồ
 @enduml
 
 @startuml 13_deployment
@@ -1399,86 +1286,65 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
-skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
+skinparam TitleFontColor #E86A10
 skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
+  BackgroundColor #FAFFF9
+  BorderColor #1a3d1a
 }
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
+skinparam artifact {
+  BackgroundColor #EFFDF0
+  BorderColor #1a3d1a
 }
 skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
+  BackgroundColor #FFF8EE
+  BorderColor #E86A10
 }
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
+skinparam cloud {
+  BackgroundColor #FFF8EE
+  BorderColor #E86A10
 }
-title Sơ đồ triển khai – Website PawNest
-node "Thiết bị người dùng\n(điện thoại / máy tính)" as DEV {
-  node "Trình duyệt\nChrome, Safari, Edge, Firefox" as BR
-}
-node "Hosting / VPS (Linux)" as HOST {
-  node "Apache hoặc Nginx\n(HTTPS, gzip, cache)" as WS {
-    artifact "PHP 8.1+\nmã nguồn /pawnest" as SRC
-    artifact "/assets\nCSS, JS, ảnh" as AST
-    artifact "/uploads\nảnh thư viện" as UP
-  }
-  node "MySQL 8 / MariaDB" as DBS {
-    database "pawnest_db" as DB
-  }
-  artifact "Sao lưu mysqldump\nhằng ngày" as BK
-}
-node "Máy phát triển\n(XAMPP / Laragon, Git, phpMyAdmin)" as DEVPC
-cloud "Email SMTP / Zalo ZNS" as MSG
-cloud "GitHub" as GH
 
-BR --> WS : HTTPS 443
-SRC --> DB : PDO, localhost:3306
-SRC --> MSG : SMTP 587 / HTTPS
-DB ..> BK : mysqldump
+title Sơ đồ triển khai – Docker Compose & Dịch vụ ngoài (PawNest)
+
+node "Thiết bị người dùng\n(PC / Điện thoại)" as DEV {
+  node "Trình duyệt Web\n(Chrome, Safari, Edge)" as BR
+}
+
+node "Docker Host (docker-compose.yml)" as DHOST {
+  node "Container: pawnest_web\n(php:8.2-apache, port 8080:80)" as WEB {
+    artifact "Mã nguồn PHP 8.2\n(MVC + Repository)" as SRC
+    artifact "REST API JSON\n(/api/*.php)" as API
+    artifact "Assets & Uploads\n(/assets/img/uploads/services)" as AST
+  }
+
+  node "Container: pawnest_db\n(mysql:8.0, port 3307:3306)" as DBS {
+    database "pawnest_db\n(15 bảng chuẩn 3NF)" as DB
+    artifact "Volume: pawnest_mysql_data\n& ./database/init.sql" as VOL
+  }
+
+  node "Container: pawnest_phpmyadmin\n(phpmyadmin:latest, port 8081:80)" as PMA {
+    artifact "Giao diện quản trị CSDL" as PMAUI
+  }
+}
+
+node "Máy phát triển (Windows + Git)" as DEVPC
+
+cloud "OpenRouter AI API\n(DeepSeek / Llama 3.3)" as OR
+cloud "VietQR CDN\n(img.vietqr.io)" as QR
+cloud "Pexels / Unsplash CDN\n(Ảnh dịch vụ dự phòng)" as CDN
+cloud "GitHub\n(Repository: main)" as GH
+
+BR --> WEB : HTTP :8080
+DEVPC --> PMA : HTTP :8081 (quản lý DB)
+SRC --> DB : PDO TCP :3306\n(mạng nội bộ Docker)
+PMAUI --> DB : MySQL TCP :3306
+DB ..> VOL : lưu trữ bền vững
+API --> OR : HTTPS POST (cURL JSON)
+BR --> QR : HTTPS GET (mã VietQR)
+BR --> CDN : HTTPS GET (ảnh tham chiếu)
 DEVPC --> GH : git push
-GH ..> HOST : triển khai (upload / git pull)
 @enduml
 
 @startuml 14_package
@@ -1486,108 +1352,68 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
-skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
+skinparam TitleFontColor #E86A10
+skinparam package {
+  BackgroundColor #FAFFF9
+  BorderColor #1a3d1a
 }
 skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
-}
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
-}
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ gói – Cấu trúc mã nguồn /pawnest
-package "Trang công khai" as PUB {
-  [index.php]
-  [dich-vu.php]
-  [bang-gia.php]
-  [thu-vien.php]
-  [dat-lich.php]
-  [danh-gia.php]
-  [lien-he.php]
-}
-package "assets" as AS {
-  [css/style.css, clay.css]
-  [js/main.js, booking.js]
-  [img/]
-}
-package "api" as API {
-  [services.php]
-  [slots.php]
-  [appointments.php]
-  [reviews.php]
-}
-package "admin" as ADM {
-  [login.php]
-  [dashboard.php]
-  [appointments.php ]
-  [services.php ]
-  [gallery.php]
-  [reviews.php ]
-}
-package "includes" as INC {
-  [config.php]
-  [db.php]
-  [auth.php]
-  [functions.php]
-  [header.php, footer.php]
-}
-package "database" as DBP {
-  [schema.sql]
-  [seed.sql]
+  BackgroundColor #EFFDF0
+  BorderColor #1a3d1a
 }
 
-PUB ..> INC : require
-PUB ..> AS : liên kết CSS/JS/ảnh
-AS ..> API : fetch (AJAX)
-API ..> INC : require
-ADM ..> INC : require
-INC ..> DBP : kết nối CSDL
+title Sơ đồ gói – Cấu trúc mã nguồn PawNest (MVC + Repository)
+
+left to right direction
+
+package "Trang công khai (Root PHP)" as PUB {
+  [index.php, lien-he.php\ndich-vu.php, bang-gia.php\ncua-hang.php, thu-vien.php\ndat-lich.php, danh-gia.php\nho-so.php]
+}
+
+package "Cổng Quản trị (/admin)" as ADM {
+  [_header.php, login.php, dashboard.php\nappointments.php, services.php\ninventory.php, discounts.php\nusers.php, gallery.php, reviews.php] as ADM_FILES
+}
+
+package "REST API (/api)" as API {
+  [appointments.php, slots.php\nservices.php, reviews.php\ncustomer_auth.php, discount_validate.php\nshop_order.php, ai_chat.php] as API_FILES
+}
+
+package "controllers" as CTRL {
+  [AppointmentController.php\nServiceController.php, ShopController.php\nAuthController.php, ReviewController.php\nAIController.php] as CTRL_FILES
+}
+
+package "repository" as REPO {
+  [AppointmentRepository.php\nServiceRepository.php, SlotRepository.php\nDiscountRepository.php, ProductRepository.php\nCustomerRepository.php, ReviewRepository.php] as REPO_FILES
+}
+
+package "models" as MOD {
+  [Appointment.php, Service.php\nProduct.php, Review.php, User.php] as MOD_FILES
+}
+
+package "config & includes" as CFG {
+  [config/app.php, config.php, database.php\nincludes/auth.php, db.php, functions.php\nincludes/validator.php, header.php, footer.php] as CFG_FILES
+}
+
+package "assets" as AST {
+  [css/style.css, clay.css\njs/main.js, booking.js\nimg/services/, img/uploads/services/] as AST_FILES
+}
+
+package "database" as DBP {
+  [schema.sql, init.sql\nseed.sql, migrate_v2.php, migrate_v3.php] as DBP_FILES
+}
+
+PUB ..> CFG : include header/auth/db
+PUB ..> AST : CSS, JS, hình ảnh
+PUB ..> REPO : truy vấn dữ liệu
+ADM ..> CFG : bảo mật phiên & CSRF
+ADM ..> REPO : CRUD quản trị
+API ..> CTRL : điều phối JSON
+CTRL ..> REPO : xử lý nghiệp vụ
+REPO ..> MOD : ánh xạ dữ liệu
+REPO ..> CFG : PDO Database
+CFG ..> DBP : khởi tạo / migrate
 @enduml
 
 @startmindmap 15_sitemap_mindmap
@@ -1595,90 +1421,152 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
+skinparam TitleFontColor #E86A10
+skinparam mindmapDiagram {
+  node {
+    BackgroundColor #EFFDF0
+    BorderColor #1a3d1a
+  }
+  rootNode {
+    BackgroundColor #FFF8EE
+    BorderColor #E86A10
+  }
 }
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
-skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
-}
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
-}
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ cấu trúc trang web (Sitemap) – PawNest
-* PawNest
+
+title Sơ đồ cấu trúc trang web (Sitemap) – PawNest & CozyPaws
+
+* PawNest & CozyPaws
 ** Trang công khai
-*** Trang chủ
-**** Banner và Navbar
-**** Số liệu nổi bật
-*** Giới thiệu và năng lực
-**** Giới thiệu trung tâm
-**** Sứ mệnh và tầm nhìn
-**** Sở thích
-**** Ngôn ngữ và Kỹ năng
-**** Chứng chỉ – Giải thưởng
-**** Dự án
-*** Dịch vụ và gói chăm sóc
-*** Thư viện bé cưng
-*** Đặt lịch hẹn
-*** Đánh giá của chủ nuôi
-*** Liên hệ và bản đồ
-** Tài khoản khách (GĐ2)
-*** Đăng ký / đăng nhập
-*** Hồ sơ thú cưng
-*** Lịch sử lịch hẹn
-** Quản trị
-*** Đăng nhập
-*** Dashboard
-*** Lịch hẹn
-*** Dịch vụ và giá
-*** Thư viện ảnh
-*** Đánh giá
-*** Báo cáo
-*** Nhân sự và tài khoản
+*** Trang chủ (index.php)
+**** Hero 3 thú cưng & Số liệu nổi bật
+**** Giới thiệu, Sứ mệnh, Kỹ năng & Dự án
+*** Dịch vụ & Bảng giá
+**** dich-vu.php (Thẻ ảnh thực tế)
+**** bang-gia.php (Gói & Bảng giá chi tiết)
+*** Đặt lịch hẹn (dat-lich.php)
+**** Chọn nhiều dịch vụ (Checkbox)
+**** Chọn ngày giờ trống (slots.php)
+**** Áp dụng mã giảm giá
+*** Cửa hàng Online (cua-hang.php)
+**** Sản phẩm thuốc, thức ăn, phụ kiện
+**** Mã giảm giá & VietQR thanh toán
+*** Thư viện & Đánh giá
+**** thu-vien.php (Ảnh trước/sau)
+**** danh-gia.php (Đánh giá chủ nuôi)
+*** Liên hệ (lien-he.php)
+** Trợ lý AI PawBot
+*** Chat nổi 24/7 trên mọi trang
+*** Tư vấn thú y qua OpenRouter API
+** Hồ sơ Khách hàng (ho-so.php)
+*** Đăng ký / Đăng nhập (customer_auth.php)
+*** Thông tin cá nhân & Đổi mật khẩu
+*** Quản lý Bé cưng (CRUD pets)
+*** Lịch hẹn (Xem, Hủy, Đánh giá)
+*** Đơn hàng Cửa hàng & Mã ưu đãi
+** Cổng Quản trị (/admin)
+*** Đăng nhập & Phân quyền (login.php)
+*** Tổng quan (dashboard.php)
+*** Lịch hẹn (appointments.php)
+*** Dịch vụ & Upload ảnh (services.php)
+*** Kho & Sản phẩm (inventory.php)
+*** Mã giảm giá (discounts.php)
+*** Người dùng & Nhân sự (users.php)
+*** Thư viện & Đánh giá (gallery.php, reviews.php)
 @endmindmap
+
+@startuml 16_seq_cua_hang_va_ai
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 14
+skinparam ArrowColor #1a3d1a
+skinparam TitleFontSize 16
+skinparam TitleFontColor #E86A10
+skinparam sequence {
+  ParticipantBackgroundColor #EFFDF0
+  ParticipantBorderColor #1a3d1a
+  ActorBackgroundColor #FFF8EE
+  ActorBorderColor #E86A10
+  LifeLineBorderColor #1a3d1a
+  DividerBackgroundColor #FFF8EE
+  DividerBorderColor #E86A10
+}
+
+title Biểu đồ tuần tự – Cửa hàng Online (VietQR) & Trợ lý AI PawBot
+
+actor "Khách hàng" as KH
+participant "UI (cua-hang.php /\nPawBot Widget)" as UI
+participant "api/shop_order.php\n& ShopController" as SC
+participant "DiscountRepository\n& ProductRepository" as REPO
+participant "api/ai_chat.php\n& AIController" as AI
+database "MySQL\n(pawnest_db)" as DB
+collections "OpenRouter API /\nVietQR CDN" as EXT
+
+== Luồng 1: Đặt mua hàng Online, trừ kho & thanh toán VietQR ==
+
+KH -> UI : Chọn sản phẩm, nhập số lượng,\nhọ tên, SĐT, payment_method, discount_code
+activate UI
+UI -> SC : POST /api/shop_order.php (JSON)
+activate SC
+
+SC -> SC : Validator::required() & Validator::phone()
+SC -> REPO : findById(productId)
+REPO -> DB : SELECT ... FROM products
+DB --> REPO : Chi tiết sản phẩm & stock_quantity
+REPO --> SC : Thông tin tồn kho
+
+alt Tồn kho đủ (stock >= quantity)
+  SC -> DB : beginTransaction()
+  opt Có nhập discount_code
+    SC -> REPO : validateAndCalculate(code, subtotal, 'product', true)
+    REPO -> DB : SELECT ... FROM discount_codes FOR UPDATE
+    DB --> REPO : Số tiền giảm & final_amount
+  end
+  SC -> REPO : adjustStock(productId, 'sale', qty, logNote)
+  REPO -> DB : UPDATE products & INSERT inventory_logs (user_id)
+  SC -> DB : INSERT INTO shop_orders (customer_id, discount_id, total_amount)
+  SC -> DB : INSERT INTO shop_order_items (order_id, product_id, qty)
+  opt Có dùng mã giảm giá
+    SC -> REPO : incrementUsage(discountId)
+    REPO -> DB : UPDATE discount_codes SET used_count + 1
+  end
+  SC -> DB : commit()
+
+  alt payment_method == 'bank_transfer'
+    SC --> UI : JSON {success: true, order_code, vietqr: {qr_url, memo}}
+    UI -> EXT : Tải ảnh QR từ img.vietqr.io
+    EXT --> UI : Ảnh QR Vietcombank
+  else payment_method == 'at_store'
+    SC --> UI : JSON {success: true, order_code}
+  end
+else Thiếu hàng / Dữ liệu không hợp lệ
+  SC --> UI : HTTP 400 {success: false, message}
+end
+deactivate SC
+UI --> KH : Hiển thị kết quả đơn hàng / mã VietQR
+deactivate UI
+
+== Luồng 2: Trò chuyện tư vấn thú y cùng Trợ lý AI PawBot ==
+
+KH -> UI : Nhập câu hỏi sức khỏe thú cưng
+activate UI
+UI -> AI : POST /api/ai_chat.php\n{message, history (tối đa 6 tin gần nhất)}
+activate AI
+AI -> AI : Ghép System Prompt\n(thông tin phòng khám, bảng giá, hotline 0900 123 456)
+AI -> EXT : callOpenRouter(OPENROUTER_MODEL = DeepSeek Chat)
+activate EXT
+alt OpenRouter trả về HTTP 200
+  EXT --> AI : Nội dung tư vấn (choices[0].message.content)
+else Mô hình chính lỗi / timeout
+  AI -> EXT : callOpenRouter(OPENROUTER_FALLBACK_MODEL = Llama 3.3 70B)
+  EXT --> AI : Nội dung tư vấn dự phòng (hoặc fallback hotline)
+end
+deactivate EXT
+AI --> UI : JSON {success: true, reply, model}
+deactivate AI
+UI --> KH : Hiển thị câu trả lời của PawBot
+deactivate UI
+@enduml
+

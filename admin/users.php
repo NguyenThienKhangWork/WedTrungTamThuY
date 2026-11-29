@@ -198,7 +198,15 @@ foreach ($pdo->query('SELECT customer_id, name, species, breed FROM pets ORDER B
     $petsByCustomer[(int)$p['customer_id']][] = $p;
 }
 $appsByCustomer = [];
-foreach ($pdo->query('SELECT customer_id, id, start_at, status, service_name_direct, total_price FROM appointments ORDER BY start_at DESC')->fetchAll() as $a) {
+$appRows = $pdo->query('
+    SELECT a.customer_id, a.id, a.start_at, a.status, a.total_price,
+           COALESCE(GROUP_CONCAT(aps.service_name ORDER BY aps.id SEPARATOR ", "), "Dịch vụ chăm sóc") AS service_name
+    FROM appointments a
+    LEFT JOIN appointment_services aps ON aps.appointment_id = a.id
+    GROUP BY a.id, a.customer_id, a.start_at, a.status, a.total_price
+    ORDER BY a.start_at DESC
+')->fetchAll();
+foreach ($appRows as $a) {
     $cid = (int)$a['customer_id'];
     if (count($appsByCustomer[$cid] ?? []) < 5) {
         $appsByCustomer[$cid][] = $a;
@@ -698,7 +706,7 @@ $staffList = $pdo->query('SELECT id, full_name, role FROM staff WHERE is_active 
         appsBox.innerHTML = data.apps.map(a =>
           `<div class="p-2.5 rounded-xl bg-gray-50 border border-gray-100 flex justify-between items-center">
              <div>
-               <span class="font-bold text-[#1a3d1a]">#${a.id}</span> • ${a.service_name_direct || 'Dịch vụ'}
+               <span class="font-bold text-[#1a3d1a]">#${a.id}</span> • ${a.service_name || 'Dịch vụ'}
                <div class="text-[10px] text-gray-500">${a.start_at}</div>
              </div>
              <span class="px-2 py-0.5 rounded-full bg-white border text-[10px] font-bold">${a.status}</span>

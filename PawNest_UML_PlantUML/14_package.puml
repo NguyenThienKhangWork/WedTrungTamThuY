@@ -3,106 +3,66 @@ skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
 skinparam shadowing false
 skinparam roundCorner 14
-skinparam ArrowColor #8A5A44
+skinparam ArrowColor #1a3d1a
 skinparam TitleFontSize 16
-skinparam TitleFontColor #E5533D
-skinparam usecase {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam actor {
-  BackgroundColor #FFE9B0
-  BorderColor #4A2E24
-}
-skinparam class {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-  HeaderBackgroundColor #FFE9B0
-}
-skinparam entity {
-  BackgroundColor #FFF8EE
-  BorderColor #E5533D
-}
-skinparam sequence {
-  ParticipantBackgroundColor #FFE9B0
-  ParticipantBorderColor #4A2E24
-  LifeLineBorderColor #8A5A44
-  ActorBackgroundColor #FFE9B0
-  ActorBorderColor #4A2E24
-}
-skinparam state {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam activity {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
+skinparam TitleFontColor #E86A10
+skinparam package {
+  BackgroundColor #FAFFF9
+  BorderColor #1a3d1a
 }
 skinparam component {
-  BackgroundColor #FFF1E0
-  BorderColor #E5533D
-}
-skinparam node {
-  BackgroundColor #FFF8EE
-  BorderColor #8A5A44
-}
-skinparam package {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-skinparam database {
-  BackgroundColor #FFE9B0
-  BorderColor #8A5A44
-}
-skinparam rectangle {
-  BackgroundColor #FFFBF3
-  BorderColor #8A5A44
-}
-title Sơ đồ gói – Cấu trúc mã nguồn /pawnest
-package "Trang công khai" as PUB {
-  [index.php]
-  [dich-vu.php]
-  [bang-gia.php]
-  [thu-vien.php]
-  [dat-lich.php]
-  [danh-gia.php]
-  [lien-he.php]
-}
-package "assets" as AS {
-  [css/style.css, clay.css]
-  [js/main.js, booking.js]
-  [img/]
-}
-package "api" as API {
-  [services.php]
-  [slots.php]
-  [appointments.php]
-  [reviews.php]
-}
-package "admin" as ADM {
-  [login.php]
-  [dashboard.php]
-  [appointments.php ]
-  [services.php ]
-  [gallery.php]
-  [reviews.php ]
-}
-package "includes" as INC {
-  [config.php]
-  [db.php]
-  [auth.php]
-  [functions.php]
-  [header.php, footer.php]
-}
-package "database" as DBP {
-  [schema.sql]
-  [seed.sql]
+  BackgroundColor #EFFDF0
+  BorderColor #1a3d1a
 }
 
-PUB ..> INC : require
-PUB ..> AS : liên kết CSS/JS/ảnh
-AS ..> API : fetch (AJAX)
-API ..> INC : require
-ADM ..> INC : require
-INC ..> DBP : kết nối CSDL
+title Sơ đồ gói – Cấu trúc mã nguồn PawNest (MVC + Repository)
+
+left to right direction
+
+package "Trang công khai (Root PHP)" as PUB {
+  [index.php, lien-he.php\ndich-vu.php, bang-gia.php\ncua-hang.php, thu-vien.php\ndat-lich.php, danh-gia.php\nho-so.php]
+}
+
+package "Cổng Quản trị (/admin)" as ADM {
+  [_header.php, login.php, dashboard.php\nappointments.php, services.php\ninventory.php, discounts.php\nusers.php, gallery.php, reviews.php] as ADM_FILES
+}
+
+package "REST API (/api)" as API {
+  [appointments.php, slots.php\nservices.php, reviews.php\ncustomer_auth.php, discount_validate.php\nshop_order.php, ai_chat.php] as API_FILES
+}
+
+package "controllers" as CTRL {
+  [AppointmentController.php\nServiceController.php, ShopController.php\nAuthController.php, ReviewController.php\nAIController.php] as CTRL_FILES
+}
+
+package "repository" as REPO {
+  [AppointmentRepository.php\nServiceRepository.php, SlotRepository.php\nDiscountRepository.php, ProductRepository.php\nCustomerRepository.php, ReviewRepository.php] as REPO_FILES
+}
+
+package "models" as MOD {
+  [Appointment.php, Service.php\nProduct.php, Review.php, User.php] as MOD_FILES
+}
+
+package "config & includes" as CFG {
+  [config/app.php, config.php, database.php\nincludes/auth.php, db.php, functions.php\nincludes/validator.php, header.php, footer.php] as CFG_FILES
+}
+
+package "assets" as AST {
+  [css/style.css, clay.css\njs/main.js, booking.js\nimg/services/, img/uploads/services/] as AST_FILES
+}
+
+package "database" as DBP {
+  [schema.sql, init.sql\nseed.sql, migrate_v2.php, migrate_v3.php] as DBP_FILES
+}
+
+PUB ..> CFG : include header/auth/db
+PUB ..> AST : CSS, JS, hình ảnh
+PUB ..> REPO : truy vấn dữ liệu
+ADM ..> CFG : bảo mật phiên & CSRF
+ADM ..> REPO : CRUD quản trị
+API ..> CTRL : điều phối JSON
+CTRL ..> REPO : xử lý nghiệp vụ
+REPO ..> MOD : ánh xạ dữ liệu
+REPO ..> CFG : PDO Database
+CFG ..> DBP : khởi tạo / migrate
 @enduml

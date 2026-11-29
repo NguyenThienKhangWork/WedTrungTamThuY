@@ -162,12 +162,10 @@ class CustomerRepository {
             SELECT a.*,
                    p.name AS pet_name, p.species AS pet_species,
                    st.full_name AS staff_name,
-                   s.name AS primary_service_name, s.price AS primary_service_price, s.duration_min AS primary_duration,
                    r.id AS review_id, r.rating AS review_rating, r.content AS review_content
             FROM appointments a
             JOIN pets p ON a.pet_id = p.id
             JOIN staff st ON a.staff_id = st.id
-            JOIN services s ON a.service_id = s.id
             LEFT JOIN reviews r ON r.appointment_id = a.id
             WHERE a.customer_id = :cid
             ORDER BY a.start_at DESC, a.id DESC
@@ -196,20 +194,14 @@ class CustomerRepository {
         foreach ($rows as &$row) {
             $aid = (int)$row['id'];
             $items = $svcMap[$aid] ?? [];
-            if (empty($items)) {
-                $items = [[
-                    'service_id'   => (int)$row['service_id'],
-                    'service_name' => $row['service_name_direct'] ?: $row['primary_service_name'],
-                    'price'        => (float)$row['primary_service_price'],
-                    'duration_min' => (int)$row['primary_duration'],
-                ]];
-            }
             $row['services'] = $items;
             $row['service_ids_csv'] = implode(',', array_filter(array_map(fn($i) => (int)($i['service_id'] ?? 0), $items)));
-            $row['service_name'] = implode(', ', array_column($items, 'service_name'));
+            $row['service_name'] = !empty($items)
+                ? implode(', ', array_column($items, 'service_name'))
+                : 'Dịch vụ chăm sóc thú cưng';
             $sumDur = array_sum(array_map(fn($i) => (int)$i['duration_min'], $items));
             $sumPrice = array_sum(array_map(fn($i) => (float)$i['price'], $items));
-            $row['total_duration'] = $sumDur > 0 ? $sumDur : (int)$row['primary_duration'];
+            $row['total_duration'] = $sumDur > 0 ? $sumDur : 45;
             $row['subtotal_price'] = (float)$row['subtotal_price'] > 0 ? (float)$row['subtotal_price'] : $sumPrice;
             $row['total_price'] = (float)$row['total_price'] > 0
                 ? (float)$row['total_price']
@@ -232,7 +224,19 @@ class CustomerRepository {
         }
 
         $upd = $this->pdo->prepare('UPDATE appointments SET status = "cancelled" WHERE id = :aid AND customer_id = :cid');
-        return $upd->execute(['aid' => $appointmentId, 'cid' => $customerId]);
+        $ok = $upd->execute(['aid' => $appointmentId, 'cid' => $customerId]);
+        if ($ok) {
+            $this->pdo->prepare('
+                INSERT INTO notifications (appointment_id, channel, type, recipient, message, status)
+                SELECT a.id, "zalo", "cancelled", c.phone, :msg, "sent"
+                FROM appointments a JOIN customers c ON a.customer_id = c.id
+                WHERE a.id = :aid LIMIT 1
+            ')->execute([
+                'msg' => "Khách hàng đã tự hủy lịch hẹn #{$appointmentId} trên cổng Hồ sơ.",
+                'aid' => $appointmentId,
+            ]);
+        }
+        return $ok;
     }
 
     public function submitReview(int $customerId, int $appointmentId, int $rating, string $content): int {
@@ -268,20 +272,60 @@ class CustomerRepository {
 
     // ==================== LỊCH SỬ ĐƠN HÀNG & VOUCHER ====================
 
-    public function getShopOrders(string $phone): array {
+    public function getShopOrders(string $phone, int $customerId = 0): array {
         $cleanPhone = preg_replace('/\s+/', '', trim($phone));
-        if ($cleanPhone === '') {
+        if ($cleanPhone === '' && $customerId <= 0) {
             return [];
         }
-        $stmt = $this->pdo->prepare('
-            SELECT o.*, p.image AS product_image, p.unit AS product_unit
-            FROM shop_orders o
-            LEFT JOIN products p ON o.product_id = p.id
-            WHERE o.customer_phone = :phone
-            ORDER BY o.id DESC
-        ');
-        $stmt->execute(['phone' => $cleanPhone]);
-        return $stmt->fetchAll();
+
+        if ($customerId > 0 && $cleanPhone !== '') {
+            $stmt = $this->pdo->prepare('
+                SELECT o.* FROM shop_orders o
+                WHERE o.customer_id = :cid OR o.customer_phone = :phone
+                ORDER BY o.id DESC
+            ');
+            $stmt->execute(['cid' => $customerId, 'phone' => $cleanPhone]);
+        } elseif ($customerId > 0) {
+            $stmt = $this->pdo->prepare('SELECT o.* FROM shop_orders o WHERE o.customer_id = :cid ORDER BY o.id DESC');
+            $stmt->execute(['cid' => $customerId]);
+        } else {
+            $stmt = $this->pdo->prepare('SELECT o.* FROM shop_orders o WHERE o.customer_phone = :phone ORDER BY o.id DESC');
+            $stmt->execute(['phone' => $cleanPhone]);
+        }
+        $orders = $stmt->fetchAll();
+        if (empty($orders)) {
+            return [];
+        }
+
+        $ids = array_map(fn($o) => (int)$o['id'], $orders);
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $itemStmt = $this->pdo->prepare("
+            SELECT oi.*, p.image AS product_image, p.unit AS product_unit
+            FROM shop_order_items oi
+            LEFT JOIN products p ON oi.product_id = p.id
+            WHERE oi.order_id IN ($placeholders)
+            ORDER BY oi.id ASC
+        ");
+        $itemStmt->execute($ids);
+        $itemsByOrder = [];
+        foreach ($itemStmt->fetchAll() as $it) {
+            $itemsByOrder[(int)$it['order_id']][] = $it;
+        }
+
+        foreach ($orders as &$ord) {
+            $items = $itemsByOrder[(int)$ord['id']] ?? [];
+            $ord['items'] = $items;
+            $first = $items[0] ?? null;
+            $ord['product_name'] = count($items) > 1
+                ? implode(', ', array_map(fn($i) => $i['product_name'] . ' ×' . $i['quantity'], $items))
+                : ($first['product_name'] ?? 'Đơn hàng PawNest');
+            $ord['quantity'] = array_sum(array_map(fn($i) => (int)$i['quantity'], $items));
+            $ord['product_image'] = $first['product_image'] ?? null;
+            $ord['product_unit'] = count($items) === 1 ? ($first['product_unit'] ?? '') : 'sản phẩm';
+        }
+        unset($ord);
+
+        return $orders;
     }
 
     public function getActivePromos(): array {

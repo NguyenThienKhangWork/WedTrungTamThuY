@@ -258,16 +258,22 @@ class ProductRepository
     }
 
     /**
-     * Ghi nhật ký lịch sử nhập xuất
+     * Ghi nhật ký lịch sử nhập xuất (kèm user_id nếu đang đăng nhập quản trị)
      */
     private function logTransaction(int $productId, string $type, int $qty, int $before, int $after, string $note = '', string $createdBy = 'Hệ thống'): void
     {
+        $userId = !empty($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
+        if ($createdBy === 'Khách mua online') {
+            $userId = null;
+        }
+
         $stmt = $this->pdo->prepare('
-            INSERT INTO inventory_logs (product_id, change_type, quantity, stock_before, stock_after, note, created_by)
-            VALUES (:pid, :type, :qty, :before, :after, :note, :by)
+            INSERT INTO inventory_logs (product_id, user_id, change_type, quantity, stock_before, stock_after, note, created_by)
+            VALUES (:pid, :uid, :type, :qty, :before, :after, :note, :by)
         ');
         $stmt->execute([
             'pid'    => $productId,
+            'uid'    => $userId,
             'type'   => $type,
             'qty'    => $qty,
             'before' => $before,
@@ -283,9 +289,11 @@ class ProductRepository
     public function getLogs(?int $productId = null, int $limit = 50): array
     {
         $sql = '
-            SELECT l.*, p.name as product_name, p.sku, p.unit, p.category, p.is_critical
+            SELECT l.*, p.name as product_name, p.sku, p.unit, p.category, p.is_critical,
+                   COALESCE(u.full_name, u.username, l.created_by) as actor_name
             FROM inventory_logs l
             JOIN products p ON l.product_id = p.id
+            LEFT JOIN users u ON l.user_id = u.id
         ';
         $params = [];
 

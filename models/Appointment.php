@@ -6,13 +6,14 @@
 
 declare(strict_types=1);
 
-class Appointment {
+class Appointment
+{
     public ?int $id;
     public string $ownerName;
     public string $phone;
     public string $petName;
     public string $petType;
-    public int $serviceId;
+    public ?int $discountId;
     public string $serviceName;
     public array $services;
     public string $startAt;
@@ -30,12 +31,12 @@ class Appointment {
 
     public function __construct(array $data = []) {
         $this->id             = isset($data['id']) ? (int)$data['id'] : null;
-        $this->ownerName      = trim($data['owner_name'] ?? $data['owner_name_direct'] ?? $data['customer_name'] ?? '');
-        $this->phone          = trim($data['phone'] ?? $data['phone_direct'] ?? $data['customer_phone'] ?? '');
-        $this->petName        = trim($data['pet_name'] ?? $data['pet_name_direct'] ?? '');
+        $this->ownerName      = trim($data['owner_name'] ?? $data['customer_name'] ?? '');
+        $this->phone          = trim($data['phone'] ?? $data['customer_phone'] ?? '');
+        $this->petName        = trim($data['pet_name'] ?? '');
         $this->petType        = trim($data['pet_type'] ?? $data['pet_species'] ?? 'Chó');
-        $this->serviceId      = (int)($data['service_id'] ?? 1);
-        $this->serviceName    = trim($data['service_name'] ?? $data['service_name_direct'] ?? '');
+        $this->discountId     = isset($data['discount_id']) ? (int)$data['discount_id'] : null;
+        $this->serviceName    = trim($data['service_name'] ?? '');
         $this->services       = is_array($data['services'] ?? null) ? $data['services'] : [];
         $this->startAt        = $data['start_at'] ?? '';
         $this->endAt          = $data['end_at'] ?? '';
@@ -51,7 +52,8 @@ class Appointment {
         $this->createdAt      = $data['created_at'] ?? null;
     }
 
-    public function validate(): array {
+    public function validate(): array
+    {
         $errors = [];
         if (empty($this->ownerName)) {
             $errors['owner_name'] = 'Họ tên chủ nuôi không được để trống.';
@@ -68,18 +70,20 @@ class Appointment {
         return $errors;
     }
 
-    public function isPaid(): bool {
+    public function isPaid(): bool
+    {
         return $this->paymentStatus === 'paid';
     }
 
-    public function toArray(): array {
+    public function toArray(): array
+    {
         return [
             'id'              => $this->id,
             'owner_name'      => $this->ownerName,
             'phone'           => $this->phone,
             'pet_name'        => $this->petName,
             'pet_type'        => $this->petType,
-            'service_id'      => $this->serviceId,
+            'discount_id'     => $this->discountId,
             'service_name'    => $this->serviceName,
             'services'        => $this->services,
             'start_at'        => $this->startAt,
@@ -88,12 +92,12 @@ class Appointment {
             'subtotal_price'  => $this->subtotalPrice,
             'discount_code'   => $this->discountCode,
             'discount_amount' => $this->discountAmount,
-            'total_price'     => $this->totalPrice,
-            'status'          => $this->status,
-            'note'            => $this->note,
-            'payment_method'  => $this->paymentMethod,
-            'payment_status'  => $this->paymentStatus,
-            'created_at'      => $this->createdAt,
+            'total_price' => $this->totalPrice,
+            'status' => $this->status,
+            'note' => $this->note,
+            'payment_method' => $this->paymentMethod,
+            'payment_status' => $this->paymentStatus,
+            'created_at' => $this->createdAt,
         ];
     }
 }

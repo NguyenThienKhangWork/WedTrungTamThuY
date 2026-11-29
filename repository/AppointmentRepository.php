@@ -85,7 +85,6 @@ class AppointmentRepository {
                 }
             }
 
-            $primaryServiceId = (int)$services[0]['id'];
             $serviceNames = array_map(fn($s) => (string)$s['name'], $services);
             $combinedNames = mb_substr(implode(', ', $serviceNames), 0, 490, 'UTF-8');
 
@@ -115,7 +114,7 @@ class AppointmentRepository {
                 $totalPrice = (float)$promoRes['final_amount'];
             }
 
-            // 5. Phân công nhân sự khả dụng (staff)
+            // 5. Phân công nhân sự khả dụng (staff) & khóa bản ghi chống trùng lịch
             $startAt = $data['start_at'];
             $endAt = date('Y-m-d H:i:s', strtotime($startAt . " +{$totalDuration} minutes"));
 
@@ -124,9 +123,9 @@ class AppointmentRepository {
                 WHERE s.is_active = 1
                 AND s.id NOT IN (
                     SELECT a.staff_id FROM appointments a
-                    WHERE a.start_at = :start_at AND a.status NOT IN ("cancelled")
+                    WHERE a.start_at = :start_at AND a.status NOT IN ("cancelled", "no_show")
                 )
-                ORDER BY s.id ASC LIMIT 1
+                ORDER BY s.id ASC LIMIT 1 FOR UPDATE
             ');
             $stmtStaff->execute(['start_at' => $startAt]);
             $staffId = $stmtStaff->fetchColumn();
@@ -136,44 +135,47 @@ class AppointmentRepository {
             }
             $staffId = (int)$staffId;
 
-            // 6. Lưu lịch hẹn vào bảng appointments
+            // 6. Lưu lịch hẹn chuẩn 3NF vào bảng appointments (liên kết discount_id)
             $paymentMethod = $data['payment_method'] ?? 'at_store';
             $stmtApp = $this->pdo->prepare('
                 INSERT INTO appointments (
-                    customer_id, pet_id, service_id, staff_id, start_at, end_at, status,
-                    note, source, payment_method, owner_name_direct, phone_direct,
-                    pet_name_direct, service_name_direct, subtotal_price, discount_code, discount_amount, total_price
+                    customer_id, pet_id, staff_id, discount_id, start_at, end_at, status,
+                    payment_method, subtotal_price, discount_code, discount_amount, total_price,
+                    note, source
                 )
                 VALUES (
-                    :cid, :pid, :sid, :staff_id, :start, :end, "pending",
-                    :note, "web", :pay_method, :owner_name, :phone,
-                    :pet_name, :service_name, :subtotal, :d_code, :d_amt, :total
+                    :cid, :pid, :staff_id, :did, :start, :end, "pending",
+                    :pay_method, :subtotal, :d_code, :d_amt, :total,
+                    :note, "web"
                 )
             ');
             $stmtApp->execute([
-                'cid'          => $customerId,
-                'pid'          => $petId,
-                'sid'          => $primaryServiceId,
-                'staff_id'     => $staffId,
-                'start'        => $startAt,
-                'end'          => $endAt,
-                'note'         => $data['note'] ?? '',
-                'pay_method'   => $paymentMethod,
-                'owner_name'   => $data['owner_name'] ?? '',
-                'phone'        => $data['phone'] ?? '',
-                'pet_name'     => $data['pet_name'] ?? '',
-                'service_name' => $combinedNames,
-                'subtotal'     => $subtotalPrice,
-                'd_code'       => $discountCode,
-                'd_amt'        => $discountAmount,
-                'total'        => $totalPrice,
+                'cid'        => $customerId,
+                'pid'        => $petId,
+                'staff_id'   => $staffId,
+                'did'        => $discountId,
+                'start'      => $startAt,
+                'end'        => $endAt,
+                'pay_method' => $paymentMethod,
+                'subtotal'   => $subtotalPrice,
+                'd_code'     => $discountCode,
+                'd_amt'      => $discountAmount,
+                'total'      => $totalPrice,
+                'note'       => $data['note'] ?? '',
             ]);
             $appointmentId = (int)$this->pdo->lastInsertId();
 
-            // 7. Lưu chi tiết từng dịch vụ vào bảng trung gian appointment_services
+            if ($paymentMethod === 'bank_transfer') {
+                $payRef = 'PAWNEST-' . $appointmentId;
+                $this->pdo->prepare('UPDATE appointments SET payment_ref = :ref WHERE id = :id')
+                    ->execute(['ref' => $payRef, 'id' => $appointmentId]);
+            }
+
+            // 7. Lưu chi tiết từng dịch vụ vào bảng trung gian appointment_services (chống trùng service_id)
             $insItem = $this->pdo->prepare('
                 INSERT INTO appointment_services (appointment_id, service_id, service_name, price, duration_min)
                 VALUES (:app_id, :svc_id, :svc_name, :price, :dur)
+                ON DUPLICATE KEY UPDATE service_name = VALUES(service_name), price = VALUES(price), duration_min = VALUES(duration_min)
             ');
             foreach ($services as $svc) {
                 $insItem->execute([
@@ -189,6 +191,17 @@ class AppointmentRepository {
             if ($discountId !== null && $discountId > 0) {
                 (new DiscountRepository($this->pdo))->incrementUsage($discountId);
             }
+
+            // 9. Ghi nhận lịch sử thông báo đặt lịch vào notifications
+            $insNotif = $this->pdo->prepare('
+                INSERT INTO notifications (appointment_id, channel, type, recipient, message, status)
+                VALUES (:aid, "zalo", "confirm", :rcp, :msg, "sent")
+            ');
+            $insNotif->execute([
+                'aid' => $appointmentId,
+                'rcp' => (string)($data['phone'] ?? ''),
+                'msg' => "Tiếp nhận lịch hẹn #{$appointmentId}: {$combinedNames} lúc " . date('H:i d/m/Y', strtotime($startAt)),
+            ]);
 
             $this->pdo->commit();
 
@@ -224,18 +237,16 @@ class AppointmentRepository {
      */
     public function findAll(?string $status = null): array {
         $sql = '
-            SELECT a.id, a.start_at, a.end_at, a.status, a.note, a.created_at,
-                   a.payment_method, a.payment_status,
+            SELECT a.id, a.customer_id, a.pet_id, a.staff_id, a.discount_id,
+                   a.start_at, a.end_at, a.status, a.note, a.created_at,
+                   a.payment_method, a.payment_status, a.payment_ref,
                    a.subtotal_price, a.discount_code, a.discount_amount, a.total_price,
-                   a.service_name_direct,
                    c.full_name as customer_name, c.phone as customer_phone,
                    p.name as pet_name, p.species as pet_species,
-                   s.name as primary_service_name, s.price as primary_service_price, s.duration_min as primary_duration,
                    st.full_name as staff_name
             FROM appointments a
             JOIN customers c ON a.customer_id = c.id
             JOIN pets p ON a.pet_id = p.id
-            JOIN services s ON a.service_id = s.id
             JOIN staff st ON a.staff_id = st.id
         ';
         $params = [];
@@ -273,21 +284,14 @@ class AppointmentRepository {
         foreach ($rows as &$row) {
             $appId = (int)$row['id'];
             $items = $servicesByApp[$appId] ?? [];
-            if (empty($items)) {
-                $items = [[
-                    'service_id'   => null,
-                    'service_name' => $row['service_name_direct'] ?: $row['primary_service_name'],
-                    'price'        => (float)$row['primary_service_price'],
-                    'duration_min' => (int)$row['primary_duration'],
-                ]];
-            }
-
             $row['services'] = $items;
-            $row['service_name'] = implode(', ', array_column($items, 'service_name'));
+            $row['service_name'] = !empty($items)
+                ? implode(', ', array_column($items, 'service_name'))
+                : 'Dịch vụ chăm sóc thú cưng';
             $sumDuration = array_sum(array_map(fn($i) => (int)$i['duration_min'], $items));
             $sumPrice = array_sum(array_map(fn($i) => (float)$i['price'], $items));
 
-            $row['total_duration'] = $sumDuration > 0 ? $sumDuration : (int)$row['primary_duration'];
+            $row['total_duration'] = $sumDuration > 0 ? $sumDuration : 45;
             $row['subtotal_price'] = (float)$row['subtotal_price'] > 0 ? (float)$row['subtotal_price'] : $sumPrice;
             $row['total_price'] = (float)$row['total_price'] > 0
                 ? (float)$row['total_price']
@@ -300,10 +304,23 @@ class AppointmentRepository {
     }
 
     /**
-     * Cập nhật trạng thái lịch hẹn
+     * Cập nhật trạng thái lịch hẹn & ghi thông báo tương ứng
      */
     public function updateStatus(int $id, string $status): bool {
         $stmt = $this->pdo->prepare('UPDATE appointments SET status = :status WHERE id = :id');
-        return $stmt->execute(['status' => $status, 'id' => $id]);
+        $ok = $stmt->execute(['status' => $status, 'id' => $id]);
+        if ($ok && in_array($status, ['confirmed', 'cancelled'], true)) {
+            $type = $status === 'confirmed' ? 'confirm' : 'cancelled';
+            $msg  = $status === 'confirmed'
+                ? "Lịch hẹn #{$id} đã được xác nhận bởi phòng khám."
+                : "Lịch hẹn #{$id} đã chuyển sang trạng thái hủy.";
+            $this->pdo->prepare('
+                INSERT INTO notifications (appointment_id, channel, type, recipient, message, status)
+                SELECT a.id, "zalo", :ntype, c.phone, :msg, "sent"
+                FROM appointments a JOIN customers c ON a.customer_id = c.id
+                WHERE a.id = :id LIMIT 1
+            ')->execute(['ntype' => $type, 'msg' => $msg, 'id' => $id]);
+        }
+        return $ok;
     }
 }
