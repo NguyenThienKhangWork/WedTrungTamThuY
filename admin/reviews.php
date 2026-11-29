@@ -28,7 +28,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Lấy danh sách đánh giá từ DB
 $reviews = $pdo->query('
-    SELECT r.*, a.start_at, c.full_name as customer_name, p.name as pet_name, s.name as service_name
+    SELECT r.*, a.start_at, COALESCE(NULLIF(a.service_name_direct, ""), s.name) as service_name,
+           c.full_name as customer_name, p.name as pet_name
     FROM reviews r
     JOIN appointments a ON r.appointment_id = a.id
     JOIN customers c ON a.customer_id = c.id
@@ -51,23 +52,12 @@ $reviews = $pdo->query('
   </style>
 </head>
 <body class="bg-[#F8FAF7] text-gray-800 min-h-screen">
-  <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-30">
-    <div class="flex items-center gap-3">
-      <span class="text-2xl">⭐</span>
-      <div>
-        <h1 class="text-lg font-bold text-[#1a3d1a]">PawNest Admin – Kiểm Duyệt Đánh Giá</h1>
-        <p class="text-xs text-gray-500">Người dùng: <strong><?= htmlspecialchars($_SESSION['username'] ?? 'Admin') ?></strong></p>
-      </div>
-    </div>
-    <div class="flex items-center gap-4 text-xs font-semibold">
-      <a href="/admin/dashboard.php" class="text-gray-600 hover:text-[#1a3d1a]">← Bảng điều khiển</a>
-      <a href="/admin/inventory.php" class="text-amber-700 font-bold hover:underline">📦 Kho & Thuốc</a>
-      <a href="/admin/appointments.php" class="text-gray-600 hover:text-[#1a3d1a]">Lịch hẹn</a>
-      <a href="/admin/services.php" class="text-gray-600 hover:text-[#1a3d1a]">Dịch vụ & Giá</a>
-      <a href="/admin/gallery.php" class="text-gray-600 hover:text-[#1a3d1a]">Thư viện</a>
-      <a href="/danh-gia.php" target="_blank" class="text-emerald-700 hover:underline">Xem Đánh giá web</a>
-    </div>
-  </header>
+  <?php
+    $adminTitle  = 'PawNest Admin – Kiểm Duyệt Đánh Giá';
+    $adminIcon   = '⭐';
+    $adminActive = 'reviews';
+    require __DIR__ . '/_header.php';
+  ?>
 
   <main class="max-w-6xl mx-auto p-6 space-y-6">
     <?php if ($message): ?>

@@ -20,13 +20,13 @@ INSERT INTO staff (id, full_name, role, specialty, photo, is_active) VALUES
 ON DUPLICATE KEY UPDATE full_name = VALUES(full_name);
 
 -- 2. Thêm dịch vụ & gói chăm sóc
-INSERT INTO services (id, name, description, duration_min, price, is_package, is_active) VALUES
-(1, 'Gói Cơ bản – Tắm thơm', 'Tắm & sấy khô dịu êm, cắt móng, vệ sinh tai, xịt thơm thảo mộc tự nhiên.', 45, 150000, 1, 1),
-(2, 'Gói Spa & cắt tỉa', 'Toàn bộ gói cơ bản, cắt tỉa tạo kiểu theo phong cách, massage thư giãn, khám sức khỏe tổng quát nhanh.', 90, 320000, 1, 1),
-(3, 'Gói Toàn diện', 'Khám tổng quát cùng bác sĩ thú y, 1 mũi tiêm phòng định kỳ, tẩy giun và trọn gói spa cắt tỉa.', 120, 690000, 1, 1),
-(4, 'Khám & điều trị thú y', 'Khám lâm sàng, siêu âm, xét nghiệm máu và phác đồ điều trị chuyên khoa.', 45, 200000, 0, 1),
-(5, 'Tiêm phòng vắc-xin & tẩy giun', 'Tiêm vắc-xin 5 bệnh/7 bệnh, tiêm phòng dại và tẩy giun định kỳ.', 30, 250000, 0, 1)
-ON DUPLICATE KEY UPDATE name = VALUES(name), description = VALUES(description);
+INSERT INTO services (id, name, description, image, duration_min, price, is_package, is_active) VALUES
+(1, 'Gói Cơ bản – Tắm thơm', 'Tắm & sấy khô dịu êm, cắt móng, vệ sinh tai, xịt thơm thảo mộc tự nhiên.', 'https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=800&q=80', 45, 150000, 1, 1),
+(2, 'Gói Spa & cắt tỉa', 'Toàn bộ gói cơ bản, cắt tỉa tạo kiểu theo phong cách, massage thư giãn, khám sức khỏe tổng quát nhanh.', 'https://images.pexels.com/photos/19145899/pexels-photo-19145899.jpeg?auto=compress&cs=tinysrgb&w=800', 90, 320000, 1, 1),
+(3, 'Gói Toàn diện', 'Khám tổng quát cùng bác sĩ thú y, 1 mũi tiêm phòng định kỳ, tẩy giun và trọn gói spa cắt tỉa.', 'https://images.pexels.com/photos/6816838/pexels-photo-6816838.jpeg?auto=compress&cs=tinysrgb&w=800', 120, 690000, 1, 1),
+(4, 'Khám & điều trị thú y', 'Khám lâm sàng, siêu âm, xét nghiệm máu và phác đồ điều trị chuyên khoa.', 'https://images.pexels.com/photos/6235650/pexels-photo-6235650.jpeg?auto=compress&cs=tinysrgb&w=800', 45, 200000, 0, 1),
+(5, 'Tiêm phòng vắc-xin & tẩy giun', 'Tiêm vắc-xin 5 bệnh/7 bệnh, tiêm phòng dại và tẩy giun định kỳ.', 'https://images.pexels.com/photos/7469213/pexels-photo-7469213.jpeg?auto=compress&cs=tinysrgb&w=800', 30, 250000, 0, 1)
+ON DUPLICATE KEY UPDATE name = VALUES(name), description = VALUES(description), image = VALUES(image);
 
 -- 3. Thêm tài khoản quản trị (Mật khẩu: admin123)
 INSERT INTO users (id, staff_id, username, password_hash, role) VALUES
@@ -82,3 +82,11 @@ INSERT INTO inventory_logs (product_id, change_type, quantity, stock_before, sto
 SELECT id, 'import', stock_quantity, 0, stock_quantity, 'Nhập kho ban đầu khai trương cơ sở', 'Hệ thống'
 FROM products
 WHERE NOT EXISTS (SELECT 1 FROM inventory_logs WHERE inventory_logs.product_id = products.id);
+
+-- 9. Thêm mã giảm giá mẫu
+INSERT INTO discount_codes (code, description, discount_type, discount_value, max_discount, min_order_amount, applies_to, usage_limit, is_active) VALUES
+('PAWNEST10', 'Giảm 10% tối đa 100.000đ cho toàn bộ dịch vụ & cửa hàng', 'percent', 10, 100000, 0, 'all', NULL, 1),
+('WELCOME50K', 'Giảm ngay 50.000đ cho đơn hàng/lịch hẹn từ 200.000đ', 'fixed', 50000, NULL, 200000, 'all', NULL, 1),
+('SPAVIP20', 'Ưu đãi 20% tối đa 150.000đ riêng cho Đặt lịch dịch vụ từ 300.000đ', 'percent', 20, 150000, 300000, 'service', 100, 1),
+('SHOP15', 'Giảm 15% tối đa 80.000đ khi mua Thức ăn, Thuốc & Phụ kiện', 'percent', 15, 80000, 100000, 'product', 100, 1)
+ON DUPLICATE KEY UPDATE description = VALUES(description);

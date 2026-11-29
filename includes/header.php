@@ -114,15 +114,27 @@ $active_menu = $active_menu ?? 'home';
 
     <!-- Right Actions -->
     <div class="flex items-center gap-2 sm:gap-3">
+      <?php $isCustLoggedIn = !empty($_SESSION['customer_id']); ?>
+      <!-- Link nhanh Hồ sơ Khách hàng khi đã đăng nhập -->
+      <a
+        id="nav-profile-link"
+        href="/ho-so.php"
+        class="<?= $isCustLoggedIn ? 'inline-flex' : 'hidden' ?> items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold <?= $active_menu === 'profile' ? 'bg-[#1a3d1a] text-white' : 'bg-emerald-50 text-[#1a3d1a] hover:bg-emerald-100 border border-emerald-200' ?> shadow-2xs transition-all"
+        title="Mở Hồ sơ Khách hàng & Bé cưng"
+      >
+        <span>🐾</span>
+        <span class="hidden md:inline">Hồ sơ</span>
+      </a>
+
       <!-- Nút Đăng nhập / Tài khoản Khách hàng -->
       <button
         id="btn-auth-modal"
         type="button"
-        class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[#1a3d1a] bg-white/80 hover:bg-white border border-[#1a3d1a]/15 shadow-2xs transition-all cursor-pointer"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[#1a3d1a] bg-white/80 hover:bg-white border border-[#1a3d1a]/15 shadow-2xs transition-all cursor-pointer"
         title="Tài khoản khách hàng"
       >
         <i data-lucide="user" class="w-3.5 h-3.5"></i>
-        <span id="nav-user-label">Đăng nhập</span>
+        <span id="nav-user-label"><?= $isCustLoggedIn ? e($_SESSION['customer_name'] ?? 'Tài khoản') : 'Đăng nhập' ?></span>
       </button>
 
       <!-- Nút Đặt lịch hẹn cố định (FR-02) -->

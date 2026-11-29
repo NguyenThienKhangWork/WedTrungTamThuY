@@ -10,6 +10,7 @@ class Service {
     public ?int $id;
     public string $name;
     public string $description;
+    public string $image;
     public int $durationMin;
     public float $price;
     public bool $isPackage;
@@ -19,6 +20,7 @@ class Service {
         $this->id          = isset($data['id']) ? (int)$data['id'] : null;
         $this->name        = trim($data['name'] ?? '');
         $this->description = trim($data['description'] ?? '');
+        $this->image       = trim($data['image'] ?? '');
         $this->durationMin = (int)($data['duration_min'] ?? 45);
         $this->price       = (float)($data['price'] ?? 0);
         $this->isPackage   = !empty($data['is_package']);

@@ -128,24 +128,13 @@ function formatVND(float|int $n): string {
 </head>
 <body class="min-h-screen text-gray-800 pb-16">
   <!-- Top Navigation -->
-  <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
-    <div class="flex items-center gap-3">
-      <span class="text-2xl">📦</span>
-      <div>
-        <h1 class="text-lg font-bold text-[#1a3d1a]">Quản lý Kho, Thuốc & Vật tư Thú Y</h1>
-        <p class="text-xs text-gray-500">Người trực kho: <strong><?= htmlspecialchars($currentUser) ?></strong> (<?= htmlspecialchars($_SESSION['role'] ?? 'Admin') ?>)</p>
-      </div>
-    </div>
-    <div class="flex items-center gap-4 text-xs font-medium">
-      <a href="/index.php" target="_blank" class="text-gray-600 hover:text-[#1a3d1a]">Xem Website</a>
-      <a href="/cua-hang.php" target="_blank" class="text-emerald-700 font-bold hover:underline">🏪 Cửa hàng Online</a>
-      <a href="/admin/dashboard.php" class="text-gray-600 hover:text-[#1a3d1a]">Dashboard</a>
-      <a href="/admin/appointments.php" class="text-gray-600 hover:text-[#1a3d1a]">Lịch hẹn</a>
-      <a href="/admin/inventory.php" class="text-[#1a3d1a] font-bold border-b-2 border-[#1a3d1a] pb-0.5">Kho hàng hóa</a>
-      <a href="/admin/services.php" class="text-gray-600 hover:text-[#1a3d1a]">Dịch vụ</a>
-      <a href="/admin/login.php?action=logout" class="text-red-600 hover:underline">Đăng xuất</a>
-    </div>
-  </header>
+  <?php
+    $adminTitle  = 'Quản lý Kho, Thuốc & Vật tư Thú Y';
+    $adminIcon   = '📦';
+    $adminActive = 'inventory';
+    $criticalLowCount = (int)$stats['critical_low_count'];
+    require __DIR__ . '/_header.php';
+  ?>
 
   <main class="max-w-7xl mx-auto p-6 space-y-6">
 

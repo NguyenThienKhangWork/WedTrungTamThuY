@@ -1,13 +1,14 @@
 <?php
 /**
  * PawNest & CozyPaws - Controller: ShopController
- * Điều phối nghiệp vụ bán hàng, tạo đơn hàng, quản lý xuất nhập tồn kho và cảnh báo thuốc thiết yếu
+ * Điều phối nghiệp vụ bán hàng, mã giảm giá, tạo đơn hàng, quản lý xuất nhập tồn kho và cảnh báo thuốc thiết yếu
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../repository/ProductRepository.php';
+require_once __DIR__ . '/../repository/DiscountRepository.php';
 require_once __DIR__ . '/../models/Product.php';
 require_once __DIR__ . '/../includes/validator.php';
 
@@ -39,15 +40,16 @@ class ShopController {
         }
 
         $raw = file_get_contents('php://input');
-        $input = json_decode($raw, true) ?: $_POST;
+        $input = json_decode($raw ?: '', true) ?: $_POST;
 
         $productId       = (int)($input['product_id'] ?? 0);
         $quantity        = (int)($input['quantity'] ?? 1);
-        $customerName    = trim($input['customer_name'] ?? '');
-        $customerPhone   = trim($input['customer_phone'] ?? '');
-        $customerAddress = trim($input['customer_address'] ?? 'Nhận tại quầy PawNest');
+        $customerName    = trim((string)($input['customer_name'] ?? ''));
+        $customerPhone   = trim((string)($input['customer_phone'] ?? ''));
+        $customerAddress = trim((string)($input['customer_address'] ?? 'Nhận tại quầy PawNest'));
         $paymentMethod   = $input['payment_method'] ?? 'at_store';
-        $notes           = trim($input['notes'] ?? '');
+        $notes           = trim((string)($input['notes'] ?? ''));
+        $discountCodeInput = strtoupper(trim((string)($input['discount_code'] ?? '')));
 
         if ($productId <= 0 || $quantity <= 0) {
             http_response_code(400);
@@ -84,18 +86,74 @@ class ShopController {
             exit;
         }
 
+        $pdo = Database::getConnection();
         try {
+            $pdo->beginTransaction();
+
+            $unitPrice = (float)$product['price'];
+            $subtotalAmount = $unitPrice * $quantity;
+            $discountCode = null;
+            $discountAmount = 0.0;
+            $discountId = null;
+            $totalAmount = $subtotalAmount;
+
+            if ($discountCodeInput !== '') {
+                $discountRepo = new DiscountRepository($pdo);
+                $promoRes = $discountRepo->validateAndCalculate($discountCodeInput, $subtotalAmount, 'product', true);
+                if (!$promoRes['valid']) {
+                    throw new InvalidArgumentException($promoRes['message']);
+                }
+                $discountCode = $promoRes['code'];
+                $discountAmount = (float)$promoRes['discount_amount'];
+                $discountId = (int)$promoRes['id'];
+                $totalAmount = (float)$promoRes['final_amount'];
+            }
+
             // Trừ kho tự động và ghi nhật ký
             $orderCode = 'ORDER-' . strtoupper(substr(uniqid(), -6));
+            $logNote = "Khách đặt online {$orderCode}: {$customerName} ({$customerPhone})";
+            if ($discountCode) {
+                $logNote .= " [Mã: {$discountCode}]";
+            }
             $this->productRepo->adjustStock(
                 $productId,
                 'sale',
                 $quantity,
-                "Khách đặt online {$orderCode}: {$customerName} ({$customerPhone})",
+                $logNote,
                 'Khách mua online'
             );
 
-            $totalAmount = (float)$product['price'] * $quantity;
+            // Lưu đơn hàng vào shop_orders
+            $insOrder = $pdo->prepare('
+                INSERT INTO shop_orders (
+                    order_code, product_id, product_name, quantity, unit_price,
+                    subtotal_amount, discount_code, discount_amount, total_amount,
+                    customer_name, customer_phone, customer_address, payment_method, notes
+                )
+                VALUES (:code, :pid, :pname, :qty, :uprice, :sub, :dcode, :damt, :total, :cname, :cphone, :caddr, :pmethod, :notes)
+            ');
+            $insOrder->execute([
+                'code'    => $orderCode,
+                'pid'     => $productId,
+                'pname'   => $product['name'],
+                'qty'     => $quantity,
+                'uprice'  => $unitPrice,
+                'sub'     => $subtotalAmount,
+                'dcode'   => $discountCode,
+                'damt'    => $discountAmount,
+                'total'   => $totalAmount,
+                'cname'   => $customerName,
+                'cphone'  => $customerPhone,
+                'caddr'   => $customerAddress,
+                'pmethod' => $paymentMethod,
+                'notes'   => $notes,
+            ]);
+
+            if ($discountId !== null && $discountId > 0) {
+                (new DiscountRepository($pdo))->incrementUsage($discountId);
+            }
+
+            $pdo->commit();
 
             // Sinh dữ liệu thanh toán VietQR nếu chọn chuyển khoản
             $vietqrData = null;
@@ -103,7 +161,7 @@ class ShopController {
                 $memo = $orderCode . ' ' . preg_replace('/[^0-9]/', '', $customerPhone);
                 $qrUrl = sprintf(
                     'https://img.vietqr.io/image/970436-1051374267-compact2.png?amount=%d&addInfo=%s&accountName=%s',
-                    $totalAmount,
+                    (int)round($totalAmount),
                     urlencode($memo),
                     urlencode('NGUYEN THIEN KHANG')
                 );
@@ -113,45 +171,48 @@ class ShopController {
                     'bank_name'      => 'Vietcombank',
                     'account_number' => '1051374267',
                     'account_holder' => 'NGUYEN THIEN KHANG',
-                    'amount'         => $totalAmount,
+                    'amount'         => (int)round($totalAmount),
                     'memo'           => $memo,
                     'qr_url'         => $qrUrl
                 ];
             }
 
             echo json_encode([
-                'success'      => true,
-                'message'      => "Đặt hàng thành công! Mã đơn: {$orderCode}. PawNest sẽ liên hệ giao hàng sớm nhất.",
-                'order_code'   => $orderCode,
-                'product_name' => $product['name'],
-                'quantity'     => $quantity,
-                'total_amount' => $totalAmount,
-                'vietqr'       => $vietqrData
+                'success'         => true,
+                'message'         => "Đặt hàng thành công! Mã đơn: {$orderCode}. PawNest sẽ liên hệ giao hàng sớm nhất.",
+                'order_code'      => $orderCode,
+                'product_name'    => $product['name'],
+                'quantity'        => $quantity,
+                'subtotal_amount' => $subtotalAmount,
+                'discount_code'   => $discountCode,
+                'discount_amount' => $discountAmount,
+                'total_amount'    => $totalAmount,
+                'vietqr'          => $vietqrData
             ], JSON_UNESCAPED_UNICODE);
 
+        } catch (InvalidArgumentException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
         } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
             http_response_code(500);
             echo json_encode(['success' => false, 'message' => 'Lỗi khi xử lý đơn hàng: ' . $e->getMessage()], JSON_UNESCAPED_UNICODE);
         }
     }
 
-    /**
-     * Lấy danh sách sản phẩm
-     */
     public function getProducts(?string $category = null, bool $lowStockOnly = false, ?string $search = null): array {
         return $this->productRepo->findAll($category, $lowStockOnly, $search);
     }
 
-    /**
-     * Lấy danh sách cảnh báo thuốc/vắc xin sắp hết
-     */
     public function getCriticalAlerts(): array {
         return $this->productRepo->findCriticalLowStock();
     }
 
-    /**
-     * Thống kê kho hàng
-     */
     public function getStats(): array {
         return $this->productRepo->getStats();
     }

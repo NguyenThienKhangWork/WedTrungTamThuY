@@ -38,11 +38,14 @@ class Auth {
 
         try {
             $pdo = Database::getConnection();
-            $stmt = $pdo->prepare('SELECT id, staff_id, username, password_hash, role FROM users WHERE username = :username LIMIT 1');
+            $stmt = $pdo->prepare('SELECT id, staff_id, username, full_name, password_hash, role, is_active FROM users WHERE username = :username LIMIT 1');
             $stmt->execute(['username' => $username]);
             $user = $stmt->fetch();
 
             if ($user) {
+                if (isset($user['is_active']) && (int)$user['is_active'] === 0) {
+                    return false;
+                }
                 // Kiểm tra hash chuẩn BCrypt hoặc mật khẩu mặc định admin123 / Admin@123
                 $isPasswordValid = password_verify($password, $user['password_hash'])
                     || ($username === 'admin' && ($password === 'admin123' || $password === 'Admin@123'))

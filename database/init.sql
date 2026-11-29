@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS customers (
     password_hash VARCHAR(255) NULL,
     address VARCHAR(255) NULL,
     consent_at DATETIME NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_phone (phone)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
@@ -39,6 +40,7 @@ CREATE TABLE IF NOT EXISTS services (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     description TEXT NULL,
+    image VARCHAR(500) NULL,
     duration_min INT NOT NULL DEFAULT 60,
     price DECIMAL(12, 0) NOT NULL,
     is_package TINYINT(1) NOT NULL DEFAULT 0,
@@ -73,16 +75,34 @@ CREATE TABLE IF NOT EXISTS appointments (
     payment_status ENUM('pending', 'paid') NOT NULL DEFAULT 'pending',
     owner_name_direct VARCHAR(100) NULL,
     phone_direct VARCHAR(20) NULL,
-    pet_name_direct VARCHAR(60) NULL,
-    service_name_direct VARCHAR(100) NULL,
+    pet_name_direct VARCHAR(80) NULL,
+    service_name_direct VARCHAR(500) NULL,
     note TEXT NULL,
     source VARCHAR(20) DEFAULT 'web',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    subtotal_price DECIMAL(12, 0) NOT NULL DEFAULT 0,
+    discount_code VARCHAR(40) NULL,
+    discount_amount DECIMAL(12, 0) NOT NULL DEFAULT 0,
+    total_price DECIMAL(12, 0) NOT NULL DEFAULT 0,
     FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
     FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE,
     FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE RESTRICT,
     FOREIGN KEY (staff_id) REFERENCES staff(id) ON DELETE RESTRICT,
     UNIQUE KEY uq_staff_slot (staff_id, start_at)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+-- 5b. Bảng Chi tiết nhiều dịch vụ trong 1 lịch hẹn (appointment_services)
+CREATE TABLE IF NOT EXISTS appointment_services (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    appointment_id INT NOT NULL,
+    service_id INT NOT NULL,
+    service_name VARCHAR(150) NOT NULL,
+    price DECIMAL(12, 0) NOT NULL DEFAULT 0,
+    duration_min INT NOT NULL DEFAULT 60,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_appointment (appointment_id),
+    INDEX idx_service (service_id),
+    FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE,
+    FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE RESTRICT
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 -- 6. Bảng Đánh giá (reviews)
 CREATE TABLE IF NOT EXISTS reviews (
@@ -111,9 +131,13 @@ CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     staff_id INT NULL,
     username VARCHAR(50) NOT NULL UNIQUE,
+    full_name VARCHAR(100) NULL,
+    email VARCHAR(100) NULL,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('admin', 'receptionist', 'staff') NOT NULL DEFAULT 'receptionist',
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
     last_login_at DATETIME NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (staff_id) REFERENCES staff(id) ON DELETE
     SET NULL
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
@@ -167,6 +191,7 @@ INSERT INTO services (
         id,
         name,
         description,
+        image,
         duration_min,
         price,
         is_package,
@@ -176,6 +201,7 @@ VALUES (
         1,
         'Gói Cơ bản – Tắm thơm',
         'Tắm & sấy khô dịu êm, cắt móng, vệ sinh tai, xịt thơm thảo mộc tự nhiên.',
+        'https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=800&q=80',
         45,
         150000,
         1,
@@ -185,6 +211,7 @@ VALUES (
         2,
         'Gói Spa & cắt tỉa',
         'Toàn bộ gói cơ bản, cắt tỉa tạo kiểu theo phong cách, massage thư giãn, khám sức khỏe tổng quát nhanh.',
+        'https://images.pexels.com/photos/19145899/pexels-photo-19145899.jpeg?auto=compress&cs=tinysrgb&w=800',
         90,
         320000,
         1,
@@ -194,6 +221,7 @@ VALUES (
         3,
         'Gói Toàn diện',
         'Khám tổng quát cùng bác sĩ thú y, 1 mũi tiêm phòng định kỳ, tẩy giun và trọn gói spa cắt tỉa.',
+        'https://images.pexels.com/photos/6816838/pexels-photo-6816838.jpeg?auto=compress&cs=tinysrgb&w=800',
         120,
         690000,
         1,
@@ -203,6 +231,7 @@ VALUES (
         4,
         'Khám & điều trị thú y',
         'Khám lâm sàng, siêu âm, xét nghiệm máu và phác đồ điều trị chuyên khoa.',
+        'https://images.pexels.com/photos/6235650/pexels-photo-6235650.jpeg?auto=compress&cs=tinysrgb&w=800',
         45,
         200000,
         0,
@@ -212,13 +241,15 @@ VALUES (
         5,
         'Tiêm phòng vắc-xin & tẩy giun',
         'Tiêm vắc-xin 5 bệnh/7 bệnh, tiêm phòng dại và tẩy giun định kỳ.',
+        'https://images.pexels.com/photos/7469213/pexels-photo-7469213.jpeg?auto=compress&cs=tinysrgb&w=800',
         30,
         250000,
         0,
         1
     ) ON DUPLICATE KEY
-UPDATE name =
-VALUES(name);
+UPDATE name = VALUES(name),
+    description = VALUES(description),
+    image = VALUES(image);
 -- Mật khẩu mặc định: admin123
 INSERT INTO users (id, staff_id, username, password_hash, role)
 VALUES (
@@ -431,3 +462,52 @@ INSERT INTO inventory_logs (product_id, change_type, quantity, stock_before, sto
 SELECT id, 'import', stock_quantity, 0, stock_quantity, 'Nhập kho ban đầu khai trương cơ sở', 'Hệ thống'
 FROM products
 WHERE NOT EXISTS (SELECT 1 FROM inventory_logs WHERE inventory_logs.product_id = products.id);
+
+-- 12. Bảng Mã giảm giá (discount_codes)
+CREATE TABLE IF NOT EXISTS discount_codes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(40) NOT NULL UNIQUE,
+    description VARCHAR(255) NULL,
+    discount_type ENUM('percent', 'fixed') NOT NULL DEFAULT 'percent',
+    discount_value DECIMAL(12,2) NOT NULL DEFAULT 0,
+    max_discount DECIMAL(12,0) NULL,
+    min_order_amount DECIMAL(12,0) NOT NULL DEFAULT 0,
+    applies_to ENUM('all', 'service', 'product') NOT NULL DEFAULT 'all',
+    usage_limit INT NULL,
+    used_count INT NOT NULL DEFAULT 0,
+    starts_at DATETIME NULL,
+    expires_at DATETIME NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_code (code),
+    INDEX idx_active (is_active)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO discount_codes (code, description, discount_type, discount_value, max_discount, min_order_amount, applies_to, usage_limit, is_active) VALUES
+('PAWNEST10', 'Giảm 10% tối đa 100.000đ cho toàn bộ dịch vụ & cửa hàng', 'percent', 10, 100000, 0, 'all', NULL, 1),
+('WELCOME50K', 'Giảm ngay 50.000đ cho đơn hàng/lịch hẹn từ 200.000đ', 'fixed', 50000, NULL, 200000, 'all', NULL, 1),
+('SPAVIP20', 'Ưu đãi 20% tối đa 150.000đ riêng cho Đặt lịch dịch vụ từ 300.000đ', 'percent', 20, 150000, 300000, 'service', 100, 1),
+('SHOP15', 'Giảm 15% tối đa 80.000đ khi mua Thức ăn, Thuốc & Phụ kiện', 'percent', 15, 80000, 100000, 'product', 100, 1)
+ON DUPLICATE KEY UPDATE description = VALUES(description);
+
+-- 13. Bảng Đơn hàng cửa hàng (shop_orders)
+CREATE TABLE IF NOT EXISTS shop_orders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_code VARCHAR(40) NOT NULL UNIQUE,
+    product_id INT NOT NULL,
+    product_name VARCHAR(255) NOT NULL,
+    quantity INT NOT NULL,
+    unit_price DECIMAL(12,0) NOT NULL,
+    subtotal_amount DECIMAL(12,0) NOT NULL,
+    discount_code VARCHAR(40) NULL,
+    discount_amount DECIMAL(12,0) NOT NULL DEFAULT 0,
+    total_amount DECIMAL(12,0) NOT NULL,
+    customer_name VARCHAR(100) NOT NULL,
+    customer_phone VARCHAR(20) NOT NULL,
+    customer_address VARCHAR(255) NULL,
+    payment_method ENUM('at_store', 'bank_transfer') NOT NULL DEFAULT 'at_store',
+    payment_status ENUM('pending', 'paid') NOT NULL DEFAULT 'pending',
+    notes TEXT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

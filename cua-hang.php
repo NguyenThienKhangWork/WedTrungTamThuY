@@ -258,8 +258,28 @@ function formatShopPrice(float|int $p): string {
             <input type="number" id="order-qty" name="quantity" min="1" max="100" value="1" class="w-16 text-center py-1.5 rounded-xl border border-gray-300 font-bold text-sm focus:ring-2 focus:ring-[#1a3d1a] focus:outline-none" readonly>
             <button type="button" onclick="changeQty(1)" class="w-9 h-9 rounded-xl border border-gray-300 font-bold text-gray-700 hover:bg-gray-100 text-base flex items-center justify-center cursor-pointer">+</button>
             <div class="text-xs text-gray-500">
-              Tổng tiền: <strong id="order-total-display" class="text-[#E86A10] text-sm font-extrabold">—</strong>
+              Tạm tính: <strong id="order-subtotal-display" class="text-gray-700">—</strong>
             </div>
+          </div>
+        </div>
+
+        <!-- Mã giảm giá -->
+        <div class="rounded-2xl bg-[#EFFDF0]/80 border border-emerald-200 p-3 space-y-2">
+          <label class="block text-xs font-bold text-[#1a3d1a]">🎟️ Mã giảm giá (tùy chọn)</label>
+          <div class="flex gap-2">
+            <input type="text" id="shop-promo-input" placeholder="VD: SHOP15, PAWNEST10" class="flex-1 px-3 py-1.5 rounded-xl border border-gray-300 bg-white text-xs uppercase font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#1a3d1a]">
+            <button type="button" id="shop-promo-btn" onclick="applyShopPromo()" class="px-3.5 py-1.5 rounded-xl bg-[#1a3d1a] hover:bg-[#2a5a2a] text-white font-bold text-xs cursor-pointer">Áp dụng</button>
+            <button type="button" id="shop-promo-clear" onclick="clearShopPromo()" class="hidden px-2.5 py-1.5 rounded-xl bg-gray-200 text-gray-700 font-bold text-xs cursor-pointer">Bỏ</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[10px]">
+            <button type="button" onclick="quickShopPromo('SHOP15')" class="px-2 py-0.5 rounded bg-white border border-amber-200 text-[#E86A10] font-mono font-bold cursor-pointer">SHOP15 (-15%)</button>
+            <button type="button" onclick="quickShopPromo('PAWNEST10')" class="px-2 py-0.5 rounded bg-white border border-amber-200 text-[#E86A10] font-mono font-bold cursor-pointer">PAWNEST10 (-10%)</button>
+            <button type="button" onclick="quickShopPromo('WELCOME50K')" class="px-2 py-0.5 rounded bg-white border border-amber-200 text-[#E86A10] font-mono font-bold cursor-pointer">WELCOME50K (-50k)</button>
+          </div>
+          <p id="shop-promo-msg" class="hidden text-[11px] font-semibold"></p>
+          <div class="flex justify-between items-center pt-1 border-t border-emerald-200/60 text-xs">
+            <span class="font-bold text-[#1a3d1a]">Tổng thanh toán:</span>
+            <strong id="order-total-display" class="text-[#E86A10] text-base font-extrabold">—</strong>
           </div>
         </div>
 
@@ -312,6 +332,7 @@ function formatShopPrice(float|int $p): string {
   <script>
     let currentProduct = null;
     let maxStock = 1;
+    let appliedShopPromo = null; // { code, discount_amount, final_amount }
 
     function formatVND(n) {
       return new Intl.NumberFormat('vi-VN', {style:'currency', currency:'VND'}).format(n);
@@ -320,12 +341,16 @@ function formatShopPrice(float|int $p): string {
     function openOrderModal(id, name, price, unit, stock) {
       currentProduct = { id, name, price, unit, stock };
       maxStock = stock;
+      appliedShopPromo = null;
 
       document.getElementById('order-prod-id').value = id;
       document.getElementById('order-raw-price').value = price;
       document.getElementById('order-prod-name').textContent = name;
       document.getElementById('order-prod-price').textContent = formatVND(price) + ' / ' + unit;
       document.getElementById('order-prod-stock').textContent = stock + ' ' + unit;
+      document.getElementById('shop-promo-input').value = '';
+      document.getElementById('shop-promo-msg').classList.add('hidden');
+      document.getElementById('shop-promo-clear').classList.add('hidden');
       
       const qtyInput = document.getElementById('order-qty');
       qtyInput.value = 1;
@@ -355,13 +380,80 @@ function formatShopPrice(float|int $p): string {
         val = maxStock;
       }
       input.value = val;
-      updateTotalDisplay();
+      if (appliedShopPromo) {
+        applyShopPromo(true);
+      } else {
+        updateTotalDisplay();
+      }
     }
 
     function updateTotalDisplay() {
       const price = parseFloat(document.getElementById('order-raw-price').value || '0');
       const qty = parseInt(document.getElementById('order-qty').value || '1');
-      document.getElementById('order-total-display').textContent = formatVND(price * qty);
+      const subtotal = price * qty;
+      const finalAmt = appliedShopPromo ? appliedShopPromo.final_amount : subtotal;
+      document.getElementById('order-subtotal-display').textContent = formatVND(subtotal);
+      document.getElementById('order-total-display').textContent = formatVND(finalAmt);
+    }
+
+    async function applyShopPromo(silent = false) {
+      const code = document.getElementById('shop-promo-input')?.value.trim().toUpperCase();
+      const msgEl = document.getElementById('shop-promo-msg');
+      const clearBtn = document.getElementById('shop-promo-clear');
+      const price = parseFloat(document.getElementById('order-raw-price').value || '0');
+      const qty = parseInt(document.getElementById('order-qty').value || '1');
+      const subtotal = price * qty;
+
+      if (!code) {
+        if (!silent && msgEl) {
+          msgEl.className = 'text-[11px] font-semibold text-red-600';
+          msgEl.textContent = 'Vui lòng nhập mã giảm giá.';
+          msgEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/discount_validate.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, amount: subtotal, context: 'product' })
+        });
+        const data = await res.json();
+        if (data.success) {
+          appliedShopPromo = data;
+          clearBtn?.classList.remove('hidden');
+          if (msgEl) {
+            msgEl.className = 'text-[11px] font-semibold text-emerald-700';
+            msgEl.textContent = '✓ ' + data.message;
+            msgEl.classList.remove('hidden');
+          }
+        } else {
+          appliedShopPromo = null;
+          clearBtn?.classList.add('hidden');
+          if (msgEl) {
+            msgEl.className = 'text-[11px] font-semibold text-red-600';
+            msgEl.textContent = '⚠️ ' + (data.message || 'Mã giảm giá không hợp lệ.');
+            msgEl.classList.remove('hidden');
+          }
+        }
+      } catch (e) {
+        appliedShopPromo = null;
+      }
+      updateTotalDisplay();
+    }
+
+    function clearShopPromo() {
+      appliedShopPromo = null;
+      document.getElementById('shop-promo-input').value = '';
+      document.getElementById('shop-promo-msg')?.classList.add('hidden');
+      document.getElementById('shop-promo-clear')?.classList.add('hidden');
+      updateTotalDisplay();
+    }
+
+    function quickShopPromo(code) {
+      document.getElementById('shop-promo-input').value = code;
+      applyShopPromo();
     }
 
     // Xử lý gửi đơn đặt hàng
@@ -382,6 +474,7 @@ function formatShopPrice(float|int $p): string {
           customer_phone: document.getElementById('order-phone').value.trim(),
           customer_address: document.getElementById('order-address').value.trim(),
           payment_method: document.querySelector('input[name="order_payment_method"]:checked')?.value || 'at_store',
+          discount_code: appliedShopPromo ? appliedShopPromo.code : '',
           notes: document.getElementById('order-notes').value.trim()
         };
 
@@ -395,30 +488,18 @@ function formatShopPrice(float|int $p): string {
 
           if (data.success) {
             alertBox.className = 'p-3 rounded-xl mb-4 text-xs font-semibold bg-green-50 text-green-800 border border-green-200';
-            alertBox.textContent = data.message;
+            alertBox.textContent = data.message + (data.discount_code ? ` (Đã giảm ${formatVND(data.discount_amount)})` : '');
             alertBox.classList.remove('hidden');
 
-            // Nếu khách chọn thanh toán QR -> Mở modal VietQR
+            // Nếu khách chọn thanh toán QR -> Mở modal VietQR đúng số tiền sau giảm
             if (payload.payment_method === 'bank_transfer') {
               closeOrderModal();
               if (typeof openQrModal === 'function') {
-                openQrModal('Don' + data.order_code, currentProduct.name, data.order_code);
-                // Ghi đè số tiền thực của đơn
-                setTimeout(() => {
-                  const amtEl = document.getElementById('qr-g-amount');
-                  const descEl = document.getElementById('qr-g-desc');
-                  const imgEl = document.getElementById('qr-global-img');
-                  if (amtEl) amtEl.textContent = formatVND(data.total_amount);
-                  if (descEl) descEl.textContent = 'PawNest DH ' + data.order_code;
-                  if (imgEl) {
-                    const newQr = `https://img.vietqr.io/image/VCB-1051374267-compact2.png?amount=${data.total_amount}&addInfo=${encodeURIComponent('PawNest DH ' + data.order_code)}&accountName=${encodeURIComponent('NGUYEN THIEN KHANG')}`;
-                    imgEl.src = newQr;
-                  }
-                }, 300);
+                openQrModal('Don' + data.order_code, currentProduct.name, data.order_code, data.total_amount, 'PawNest DH ' + data.order_code);
               }
             } else {
               setTimeout(() => {
-                alert('Đặt mua thành công mã đơn ' + data.order_code + '! PawNest sẽ liên hệ xác nhận giao hàng.');
+                alert('Đặt mua thành công mã đơn ' + data.order_code + '! Tổng thanh toán: ' + formatVND(data.total_amount));
                 location.reload();
               }, 1200);
             }

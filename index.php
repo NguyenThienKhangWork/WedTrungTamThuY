@@ -11,45 +11,49 @@ $page_title = "PawNest - Trung tâm thú y và spa thú cưng | BS. Nguyễn Thi
 $active_menu = "home";
 
 require_once __DIR__ . "/includes/header.php";
+require_once __DIR__ . "/repository/ServiceRepository.php";
+
+$homeServiceRepo = new ServiceRepository();
+$homeServices = $homeServiceRepo->findActive();
 ?>
 
   <!-- ========================================================================= -->
   <!-- TIÊU CHÍ 1 & 12: HERO BANNER (COZYPAWS SECTION - VIEWPORT HEIGHT CHUẨN)  -->
   <!-- ========================================================================= -->
-  <section id="top" class="relative h-[calc(100vh-70px)] min-h-[580px] w-full flex flex-col overflow-hidden select-none border-b border-[#1a3d1a]/10 perspective-stage">
+  <section id="top" class="relative min-h-[620px] md:h-[calc(100vh-70px)] md:min-h-[620px] lg:min-h-[600px] w-full flex flex-col overflow-hidden select-none border-b border-[#1a3d1a]/10 perspective-stage" style="--pets-w: min(100vw, max(780px, calc((100vh - 285px) / 0.406))); --shelf-h: calc(var(--pets-w) * 0.1337);">
     
     <!-- DESKTOP HERO (lg+) -->
-    <div class="hidden lg:block relative w-full h-full flex-1 overflow-hidden">
+    <div class="hidden lg:flex lg:flex-col lg:justify-between relative w-full h-full flex-1 overflow-hidden">
       <!-- 0. Background Ambient 3D Elements (Floating paws & light glow) -->
       <div class="absolute inset-0 pointer-events-none overflow-hidden z-0">
         <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-emerald-200/35 rounded-full blur-3xl"></div>
-        <div class="absolute top-[18%] left-[22%] text-emerald-800/20 animate-paw-drift text-2xl select-none">🐾</div>
-        <div class="absolute top-[32%] right-[24%] text-emerald-800/15 animate-paw-drift text-xl select-none" style="animation-delay: -3s;">🐾</div>
-        <div class="absolute top-[55%] left-[8%] text-emerald-800/15 animate-paw-drift text-lg select-none" style="animation-delay: -5s;">🐾</div>
+        <div class="absolute top-[14%] left-[22%] text-emerald-800/20 animate-paw-drift text-2xl select-none">🐾</div>
+        <div class="absolute top-[22%] right-[24%] text-emerald-800/15 animate-paw-drift text-xl select-none" style="animation-delay: -3s;">🐾</div>
+        <div class="absolute top-[48%] left-[8%] text-emerald-800/15 animate-paw-drift text-lg select-none" style="animation-delay: -5s;">🐾</div>
       </div>
 
-      <!-- 1. Text Layer — absolute, full-width, canh giữa thực sự -->
-      <div id="hero-heading-3d" class="absolute inset-x-0 top-0 z-20 flex flex-col items-center justify-start text-center px-6 pt-[clamp(1.5rem,3.5vh,3rem)] pointer-events-none transition-transform duration-200 ease-out preserve-3d">
+      <!-- 1. Text Layer — in flow phía trên tầng thú cưng để chữ KHÔNG BAO GIỜ che mặt chú chó -->
+      <div id="hero-heading-3d" class="relative z-20 shrink-0 flex flex-col items-center justify-start text-center px-6 pt-4 xl:pt-6 pb-2 pointer-events-none transition-transform duration-200 ease-out preserve-3d">
         <!-- Phụ trách chuyên môn Bác sĩ Khang -->
         <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/85 backdrop-blur-md border border-[#1a3d1a]/15 text-[#1a3d1a] text-xs font-semibold mb-2 shadow-xs animate-fade-in delay-100">
           <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
           <span>Phụ trách chuyên môn: <strong>BS. Nguyễn Thiện Khang</strong> • TP. Hồ Chí Minh</span>
         </div>
 
-        <h1 class="font-hero-serif text-[#1a3d1a] text-[clamp(48px,5.8vw,92px)] leading-[0.98] tracking-tight drop-shadow-[0_2px_12px_rgba(239,253,240,0.9)] text-center w-full">
+        <h1 class="font-hero-serif text-[#1a3d1a] text-[clamp(36px,4.2vw,68px)] leading-[1.02] tracking-tight drop-shadow-[0_2px_12px_rgba(239,253,240,0.9)] text-center w-full">
           <div class="overflow-visible block">
             <span class="inline-block animate-word-pop delay-200">Everything</span>
           </div>
-          <div class="overflow-visible block mt-1">
-            <span class="inline-block animate-word-pop delay-300 mr-[0.28em]">Your</span>
-            <span class="inline-block animate-word-pop delay-400 mr-[0.28em]">Pets</span>
+          <div class="overflow-visible block mt-0.5">
+            <span class="inline-block animate-word-pop delay-300 mr-[0.26em]">Your</span>
+            <span class="inline-block animate-word-pop delay-400 mr-[0.26em]">Pets</span>
             <span class="inline-block animate-word-pop delay-500">Love</span>
           </div>
         </h1>
       </div>
 
-      <!-- 2. Thẻ sản phẩm góc trái: top-[50px] left-12, 3D Tilt -->
-      <div id="hero-card-left-wrap" class="absolute top-[50px] left-8 xl:left-12 z-25 w-[clamp(160px,13.5vw,250px)] animate-slide-in-left delay-600 preserve-3d">
+      <!-- 2. Thẻ sản phẩm góc trái: top-[28px] left-8/12, 3D Tilt -->
+      <div id="hero-card-left-wrap" class="absolute top-[28px] left-6 xl:left-12 z-25 w-[clamp(148px,12.2vw,220px)] animate-slide-in-left delay-600 preserve-3d">
         <a href="/cua-hang.php" id="hero-card-left" class="card-3d-container block group preserve-3d transition-transform duration-200 ease-out shadow-3d-card rounded-2xl bg-white p-2">
           <div class="relative aspect-[260/257] rounded-xl overflow-hidden bg-[#F8FAF8]">
             <img
@@ -58,13 +62,13 @@ require_once __DIR__ . "/includes/header.php";
               class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
             />
             <div class="card-3d-glare" id="glare-card-left"></div>
-            <div class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-[#1a3d1a] group-hover:bg-[#E86A10] text-white flex items-center justify-center shadow-lg transition-all duration-300 transform group-hover:scale-110 active:scale-95 group-hover:rotate-12">
+            <div class="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-[#1a3d1a] group-hover:bg-[#E86A10] text-white flex items-center justify-center shadow-lg transition-all duration-300 transform group-hover:scale-110 active:scale-95 group-hover:rotate-12">
               <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
             </div>
           </div>
           <div class="mt-2 px-1 pb-0.5 flex flex-col">
-            <span class="text-gray-700 font-medium text-[clamp(13px,1.1vw,16px)] leading-snug group-hover:text-[#1a3d1a] transition-colors">Cozy Cat House</span>
-            <span class="text-[#1a3d1a] font-bold text-[clamp(15px,1.3vw,19px)] flex items-center justify-between">
+            <span class="text-gray-700 font-medium text-[clamp(12px,1vw,15px)] leading-snug group-hover:text-[#1a3d1a] transition-colors">Cozy Cat House</span>
+            <span class="text-[#1a3d1a] font-bold text-[clamp(14px,1.2vw,18px)] flex items-center justify-between">
               <span>$49.99</span>
               <span class="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Bán chạy</span>
             </span>
@@ -72,8 +76,8 @@ require_once __DIR__ . "/includes/header.php";
         </a>
       </div>
 
-      <!-- 3. Thẻ video review góc phải: top-[50px] right-12, 3D Tilt -->
-      <div id="hero-card-right-wrap" class="absolute top-[50px] right-8 xl:right-12 z-25 w-[clamp(120px,9.5vw,170px)] animate-slide-in-right delay-700 preserve-3d">
+      <!-- 3. Thẻ video review góc phải: top-[28px] right-8/12, 3D Tilt -->
+      <div id="hero-card-right-wrap" class="absolute top-[28px] right-6 xl:right-12 z-25 w-[clamp(112px,9vw,158px)] animate-slide-in-right delay-700 preserve-3d">
         <a href="#danh-gia" id="hero-card-right" class="card-3d-container block group preserve-3d transition-transform duration-200 ease-out shadow-3d-card rounded-2xl bg-neutral-900 p-1.5">
           <div class="relative aspect-[177/287] rounded-xl overflow-hidden bg-neutral-950">
             <img
@@ -83,49 +87,54 @@ require_once __DIR__ . "/includes/header.php";
             />
             <div class="card-3d-glare" id="glare-card-right"></div>
             <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent"></div>
-            <div class="absolute bottom-12 left-1/2 -translate-x-1/2 flex items-center justify-center">
-              <span class="absolute w-10 h-10 rounded-full bg-[#E86A10] animate-ping opacity-35"></span>
-              <div class="w-10 h-10 rounded-full bg-[#1a3d1a] group-hover:bg-[#E86A10] text-white flex items-center justify-center shadow-xl transition-all duration-300 transform group-hover:scale-115 pl-0.5 z-10">
+            <div class="absolute bottom-11 left-1/2 -translate-x-1/2 flex items-center justify-center">
+              <span class="absolute w-9 h-9 rounded-full bg-[#E86A10] animate-ping opacity-35"></span>
+              <div class="w-9 h-9 rounded-full bg-[#1a3d1a] group-hover:bg-[#E86A10] text-white flex items-center justify-center shadow-xl transition-all duration-300 transform group-hover:scale-115 pl-0.5 z-10">
                 <i data-lucide="play" class="w-4 h-4 fill-white"></i>
               </div>
             </div>
-            <p class="absolute bottom-2 inset-x-2 text-center text-white text-[clamp(9px,0.8vw,11.5px)] font-medium leading-tight drop-shadow">
+            <p class="absolute bottom-2 inset-x-2 text-center text-white text-[clamp(9px,0.75vw,11px)] font-medium leading-tight drop-shadow">
               Watch Product Reviews on TikTok and YouTube
             </p>
           </div>
         </a>
       </div>
 
-      <!-- 4. 3 Ảnh đáy (bottom-0 left-0 right-0, z-10, flex items-end, 3D Parallax Depth) -->
-      <div id="hero-pets-layer" class="absolute bottom-0 left-0 right-0 z-10 flex items-end justify-between pointer-events-none select-none transition-transform duration-200 ease-out preserve-3d">
-        <div id="hero-pet-left" class="flex-1 flex items-end animate-photo-reveal delay-800 transition-transform duration-200 ease-out" style="max-height: min(60vh, 480px);">
-          <img
-            src="https://polo-pecan-73837341.figma.site/_assets/v11/8d44b25186ef45a5789c74668fb781cea4e1ff49.png"
-            alt="Dachshund pet left"
-            class="w-full h-auto block object-bottom object-contain pointer-events-none"
-          />
-        </div>
+      <!-- 4. 3 Ảnh đáy — nằm gọn dưới phần chữ, khớp dải xanh tràn màn hình -->
+      <div id="hero-pets-layer" class="relative w-full flex-1 min-h-0 z-10 flex items-end justify-center pointer-events-none select-none transition-transform duration-200 ease-out preserve-3d mt-1">
+        <!-- Dải nền xanh nối dài 2 bên cho màn hình rộng -->
+        <div class="absolute bottom-0 inset-x-0 bg-[#A7E8B0] pointer-events-none z-0" style="height: var(--shelf-h);"></div>
 
-        <div id="hero-pet-center" class="flex-[1.265] flex items-end justify-center animate-photo-reveal delay-600 transition-transform duration-200 ease-out" style="max-height: min(78vh, 680px);">
-          <img
-            src="https://polo-pecan-73837341.figma.site/_assets/v11/96745c4e72ad5c5208e53a885df797fd82cd854a.png?h=1024"
-            alt="Golden retriever center"
-            class="w-full h-auto block object-bottom object-contain pointer-events-none"
-          />
-        </div>
+        <div class="relative z-10 flex items-end justify-between mx-auto" style="width: var(--pets-w); max-height: 100%;">
+          <div id="hero-pet-left" class="flex-1 flex items-end animate-photo-reveal delay-800 transition-transform duration-200 ease-out">
+            <img
+              src="https://polo-pecan-73837341.figma.site/_assets/v11/8d44b25186ef45a5789c74668fb781cea4e1ff49.png"
+              alt="Dachshund pet left"
+              class="w-full h-auto block object-bottom object-contain pointer-events-none"
+            />
+          </div>
 
-        <div id="hero-pet-right" class="flex-1 flex items-end justify-end animate-photo-reveal delay-900 transition-transform duration-200 ease-out" style="max-height: min(60vh, 480px);">
-          <img
-            src="https://polo-pecan-73837341.figma.site/_assets/v11/81bd2e7a66b58f3d8f3ad78fd1ebf01af8dfdee1.png"
-            alt="Ginger cat right"
-            class="w-full h-auto block object-bottom object-contain pointer-events-none"
-          />
+          <div id="hero-pet-center" class="flex-[1.265] flex items-end justify-center animate-photo-reveal delay-600 transition-transform duration-200 ease-out">
+            <img
+              src="https://polo-pecan-73837341.figma.site/_assets/v11/96745c4e72ad5c5208e53a885df797fd82cd854a.png?h=1024"
+              alt="Golden retriever center"
+              class="w-full h-auto block object-bottom object-contain pointer-events-none"
+            />
+          </div>
+
+          <div id="hero-pet-right" class="flex-1 flex items-end justify-end animate-photo-reveal delay-900 transition-transform duration-200 ease-out">
+            <img
+              src="https://polo-pecan-73837341.figma.site/_assets/v11/81bd2e7a66b58f3d8f3ad78fd1ebf01af8dfdee1.png"
+              alt="Ginger cat right"
+              class="w-full h-auto block object-bottom object-contain pointer-events-none"
+            />
+          </div>
         </div>
       </div>
 
-      <!-- 5. Overlays (bottom: clamp(20px, 4vh, 50px), z-30, 3D Elevation) -->
-      <div id="hero-overlay-left" style="bottom: clamp(20px, 4vh, 50px);" class="absolute left-6 lg:left-12 z-30 animate-fade-up delay-1000 animate-float-3d">
-        <div class="flex items-center gap-3 bg-white/80 backdrop-blur-xl px-4 py-2.5 rounded-full border border-white/90 shadow-[0_12px_30px_rgba(26,61,26,0.12)] hover:scale-105 transition-transform duration-300">
+      <!-- 5. Overlays (bottom: clamp(14px, 2.5vh, 32px), z-30, 3D Elevation) -->
+      <div id="hero-overlay-left" style="bottom: clamp(14px, 2.5vh, 32px);" class="absolute left-6 lg:left-12 z-30 animate-fade-up delay-1000 animate-float-3d">
+        <div class="flex items-center gap-3 bg-white/85 backdrop-blur-xl px-4 py-2 rounded-full border border-white/90 shadow-[0_12px_30px_rgba(26,61,26,0.12)] hover:scale-105 transition-transform duration-300">
           <div class="flex items-center -space-x-2">
             <img src="https://polo-pecan-73837341.figma.site/_assets/v11/e62173d41f91350a59628e8a9a55ae078a886fb9.png?w=128" alt="Avatar" class="w-8 h-8 rounded-full border-2 border-white object-cover" />
             <div class="w-8 h-8 rounded-full bg-[#1a3d1a] border-2 border-white flex items-center justify-center text-white">
@@ -133,49 +142,47 @@ require_once __DIR__ . "/includes/header.php";
             </div>
           </div>
           <div class="flex flex-col">
-            <span class="font-extrabold text-[#1a3d1a] text-lg leading-none">98K+</span>
+            <span class="font-extrabold text-[#1a3d1a] text-base leading-none">98K+</span>
             <span class="text-[10px] text-gray-500 font-medium">Khách hàng tin chọn</span>
           </div>
         </div>
       </div>
 
-      <div id="hero-overlay-center" style="bottom: clamp(20px, 4vh, 50px);" class="absolute left-0 right-0 z-30 flex flex-col items-center gap-0 text-center animate-fade-up delay-1100 pointer-events-none">
-        <!-- Green CTA Box -->
-        <div class="bg-[#1a3d1a]/90 backdrop-blur-md rounded-3xl px-8 py-5 flex flex-col items-center gap-4 shadow-2xl border border-white/10 w-auto max-w-[480px] pointer-events-auto">
-          <h2 class="text-white font-semibold text-base lg:text-lg tracking-wide">
+      <div id="hero-overlay-center" style="bottom: clamp(12px, 2vh, 28px);" class="absolute left-0 right-0 z-30 flex flex-col items-center gap-0 text-center animate-fade-up delay-1100 pointer-events-none">
+        <!-- Green CTA Box gọn gàng nằm giữa 2 bàn chân bé cưng -->
+        <div class="bg-[#1a3d1a]/92 backdrop-blur-md rounded-3xl px-6 py-3.5 flex flex-col items-center gap-2.5 shadow-2xl border border-white/10 w-auto max-w-[440px] pointer-events-auto">
+          <h2 class="text-white font-semibold text-sm lg:text-base tracking-wide">
             Best Products &amp; Care for Your Pet
           </h2>
-          <div class="flex items-center gap-3">
-            <a href="#dat-lich" class="bg-[#E86A10] hover:bg-[#d45e0d] text-white px-7 py-3 rounded-full font-semibold text-sm inline-flex items-center gap-2.5 transition-all transform hover:scale-106 hover:-translate-y-0.5 shadow-[0_10px_25px_-5px_rgba(232,106,16,0.5)] active:translate-y-0">
+          <div class="flex items-center gap-2.5">
+            <a href="#dat-lich" class="bg-[#E86A10] hover:bg-[#d45e0d] text-white px-6 py-2.5 rounded-full font-semibold text-xs lg:text-sm inline-flex items-center gap-2 transition-all transform hover:scale-105 shadow-[0_10px_25px_-5px_rgba(232,106,16,0.5)]">
               <span>Đặt lịch hẹn ngay</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
-            <a href="#goi" class="bg-white/90 hover:bg-white text-[#1a3d1a] hover:text-[#E86A10] px-6 py-3 rounded-full font-semibold text-sm shadow-md hover:shadow-lg transition-all transform hover:scale-105 backdrop-blur-md">
+            <a href="#goi" class="bg-white/95 hover:bg-white text-[#1a3d1a] hover:text-[#E86A10] px-5 py-2.5 rounded-full font-semibold text-xs lg:text-sm shadow-md transition-all transform hover:scale-105">
               Xem bảng giá
             </a>
           </div>
         </div>
       </div>
 
-      <div id="hero-overlay-right" style="bottom: clamp(20px, 4vh, 50px);" class="absolute right-6 lg:right-12 z-30 animate-fade-up delay-1200 animate-float-3d-reverse">
-        <div class="flex items-center gap-2.5 bg-white/80 backdrop-blur-xl px-4 py-2.5 rounded-full border border-white/90 shadow-[0_12px_30px_rgba(26,61,26,0.12)] hover:scale-105 transition-transform duration-300">
+      <div id="hero-overlay-right" style="bottom: clamp(14px, 2.5vh, 32px);" class="absolute right-6 lg:right-12 z-30 animate-fade-up delay-1200 animate-float-3d-reverse">
+        <div class="flex items-center gap-2.5 bg-white/85 backdrop-blur-xl px-4 py-2 rounded-full border border-white/90 shadow-[0_12px_30px_rgba(26,61,26,0.12)] hover:scale-105 transition-transform duration-300">
           <div class="w-7 h-7 rounded-full bg-amber-50 flex items-center justify-center">
             <i data-lucide="star" class="w-4 h-4 fill-[#E86A10] text-[#E86A10]"></i>
           </div>
           <div class="flex flex-col">
-            <span class="font-extrabold text-[#1a3d1a] text-lg leading-none">4.9/5</span>
+            <span class="font-extrabold text-[#1a3d1a] text-base leading-none">4.9/5</span>
             <span class="text-[10px] text-gray-500 font-medium">Hài lòng tuyệt đối</span>
           </div>
         </div>
       </div>
-
-      <!-- 3D Interactive Indicator Badge: removed to avoid badge collision -->
     </div>
 
     <!-- TABLET HERO (md to lg) -->
-    <div class="hidden md:block lg:hidden relative w-full h-full flex-1 overflow-hidden select-none">
-      <div class="relative z-20 flex flex-col items-center justify-center text-center px-6 pt-7 md:pt-9 pointer-events-none">
-        <h1 class="font-hero-serif text-[#1a3d1a] text-6xl md:text-7xl leading-tight drop-shadow-[0_2px_8px_rgba(239,253,240,0.85)]">
+    <div class="hidden md:flex lg:hidden flex-col justify-between relative w-full h-full flex-1 overflow-hidden select-none">
+      <div class="relative z-20 shrink-0 flex flex-col items-center justify-center text-center px-6 pt-5 pb-2 pointer-events-none">
+        <h1 class="font-hero-serif text-[#1a3d1a] text-5xl md:text-6xl leading-[1.05] drop-shadow-[0_2px_8px_rgba(239,253,240,0.85)]">
           <span class="inline-block animate-word-pop delay-200">Everything</span><br />
           <span class="inline-block animate-word-pop delay-300 mr-2">Your</span>
           <span class="inline-block animate-word-pop delay-400 mr-2">Pets</span>
@@ -183,7 +190,7 @@ require_once __DIR__ . "/includes/header.php";
         </h1>
       </div>
 
-      <a href="/cua-hang.php" class="absolute top-[80px] left-4 z-20 w-[160px] animate-slide-in-left delay-600 block">
+      <a href="/cua-hang.php" class="absolute top-[72px] left-4 z-20 w-[145px] animate-slide-in-left delay-600 block">
         <div class="relative aspect-[260/257] rounded-2xl overflow-hidden shadow-md bg-white">
           <img src="https://polo-pecan-73837341.figma.site/_assets/v11/3e5158dad63d392ade022e81890edc9f54d750bc.png" alt="Product" class="w-full h-full object-cover" />
           <div class="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-[#1a3d1a] text-white flex items-center justify-center shadow">
@@ -196,7 +203,7 @@ require_once __DIR__ . "/includes/header.php";
         </div>
       </a>
 
-      <a href="#danh-gia" class="absolute top-[80px] right-4 z-20 w-[120px] animate-slide-in-right delay-700 block">
+      <a href="#danh-gia" class="absolute top-[72px] right-4 z-20 w-[112px] animate-slide-in-right delay-700 block">
         <div class="relative aspect-[177/287] rounded-2xl overflow-hidden shadow-md bg-neutral-900">
           <img src="https://polo-pecan-73837341.figma.site/_assets/v11/76be6ec3a93a703b15e9cc01e764a4e3f9d7d2c0.png" alt="Video" class="w-full h-full object-cover opacity-90" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent"></div>
@@ -207,21 +214,21 @@ require_once __DIR__ . "/includes/header.php";
         </div>
       </a>
 
-      <!-- Bottom Images Tablet -->
-      <div class="absolute bottom-0 left-0 right-0 z-10 flex items-end justify-between pointer-events-none">
-        <div class="flex-1 max-h-[50vh] overflow-hidden flex items-end animate-photo-reveal delay-800">
-          <img src="https://polo-pecan-73837341.figma.site/_assets/v11/8d44b25186ef45a5789c74668fb781cea4e1ff49.png" class="w-full h-auto block object-bottom object-contain" />
+      <!-- Bottom Images Tablet — đặt trong luồng dưới chữ để không chồng chữ -->
+      <div class="relative w-full flex-1 min-h-0 z-10 flex items-end justify-between pointer-events-none mt-2">
+        <div class="flex-1 h-full overflow-hidden flex items-end animate-photo-reveal delay-800">
+          <img src="https://polo-pecan-73837341.figma.site/_assets/v11/8d44b25186ef45a5789c74668fb781cea4e1ff49.png" class="w-full max-h-full h-auto block object-bottom object-contain" />
         </div>
-        <div class="flex-[1.265] max-h-[58vh] overflow-hidden flex items-end justify-center animate-photo-reveal delay-600">
-          <img src="https://polo-pecan-73837341.figma.site/_assets/v11/96745c4e72ad5c5208e53a885df797fd82cd854a.png?h=1024" class="w-full h-auto block object-bottom object-contain" />
+        <div class="flex-[1.265] h-full overflow-hidden flex items-end justify-center animate-photo-reveal delay-600">
+          <img src="https://polo-pecan-73837341.figma.site/_assets/v11/96745c4e72ad5c5208e53a885df797fd82cd854a.png?h=1024" class="w-full max-h-full h-auto block object-bottom object-contain" />
         </div>
-        <div class="flex-1 max-h-[50vh] overflow-hidden flex items-end justify-end animate-photo-reveal delay-900">
-          <img src="https://polo-pecan-73837341.figma.site/_assets/v11/81bd2e7a66b58f3d8f3ad78fd1ebf01af8dfdee1.png" class="w-full h-auto block object-bottom object-contain" />
+        <div class="flex-1 h-full overflow-hidden flex items-end justify-end animate-photo-reveal delay-900">
+          <img src="https://polo-pecan-73837341.figma.site/_assets/v11/81bd2e7a66b58f3d8f3ad78fd1ebf01af8dfdee1.png" class="w-full max-h-full h-auto block object-bottom object-contain" />
         </div>
       </div>
 
       <div class="absolute left-6 bottom-6 z-20 animate-fade-up delay-1000">
-        <div class="flex items-center gap-2 bg-white/70 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/80 shadow-md">
+        <div class="flex items-center gap-2 bg-white/75 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/80 shadow-md">
           <span class="font-bold text-[#1a3d1a] text-sm">98K+</span>
         </div>
       </div>
@@ -232,7 +239,7 @@ require_once __DIR__ . "/includes/header.php";
         </a>
       </div>
       <div class="absolute right-6 bottom-6 z-20 animate-fade-up delay-1200">
-        <div class="flex items-center gap-1.5 bg-white/70 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/80 shadow-md">
+        <div class="flex items-center gap-1.5 bg-white/75 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/80 shadow-md">
           <i data-lucide="star" class="w-4 h-4 fill-[#E86A10] text-[#E86A10]"></i>
           <span class="font-bold text-[#1a3d1a] text-sm">4.9/5</span>
         </div>
@@ -682,29 +689,51 @@ require_once __DIR__ . "/includes/header.php";
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div class="clay-card p-6">
-        <div class="text-4xl mb-3">🩺</div>
-        <h3 class="font-bold text-base mb-1 text-[#1a3d1a]">Khám & điều trị</h3>
-        <p class="text-xs text-gray-600 leading-relaxed">Khám lâm sàng, siêu âm, xét nghiệm sinh hóa máu và điều trị bệnh truyền nhiễm cho chó mèo.</p>
+      <div class="clay-card overflow-hidden flex flex-col group">
+        <div class="aspect-[16/10] overflow-hidden bg-emerald-50">
+          <img src="https://images.pexels.com/photos/6235650/pexels-photo-6235650.jpeg?auto=compress&cs=tinysrgb&w=800" onerror="this.src='/assets/img/services/default-pet.jpg'" alt="Khám & điều trị thú y" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+        </div>
+        <div class="p-5">
+          <h3 class="font-bold text-base mb-1 text-[#1a3d1a]">🩺 Khám & điều trị</h3>
+          <p class="text-xs text-gray-600 leading-relaxed">Khám lâm sàng, siêu âm, xét nghiệm sinh hóa máu và điều trị bệnh truyền nhiễm cho chó mèo.</p>
+        </div>
       </div>
 
-      <div class="clay-card p-6">
-        <div class="text-4xl mb-3">💉</div>
-        <h3 class="font-bold text-base mb-1 text-[#1a3d1a]">Tiêm phòng & tẩy giun</h3>
-        <p class="text-xs text-gray-600 leading-relaxed">Lịch tiêm phòng dại, 5 bệnh, 7 bệnh và tẩy giun định kỳ, nhắc lịch hẹn tự động qua tin nhắn.</p>
+      <div class="clay-card overflow-hidden flex flex-col group">
+        <div class="aspect-[16/10] overflow-hidden bg-emerald-50">
+          <img src="https://images.pexels.com/photos/7469213/pexels-photo-7469213.jpeg?auto=compress&cs=tinysrgb&w=800" onerror="this.src='/assets/img/services/default-pet.jpg'" alt="Tiêm phòng & tẩy giun" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+        </div>
+        <div class="p-5">
+          <h3 class="font-bold text-base mb-1 text-[#1a3d1a]">💉 Tiêm phòng & tẩy giun</h3>
+          <p class="text-xs text-gray-600 leading-relaxed">Lịch tiêm phòng dại, 5 bệnh, 7 bệnh và tẩy giun định kỳ, nhắc lịch hẹn tự động qua tin nhắn.</p>
+        </div>
       </div>
 
-      <div class="clay-card p-6">
-        <div class="text-4xl mb-3">🛁</div>
-        <h3 class="font-bold text-base mb-1 text-[#1a3d1a]">Tắm & spa thư giãn</h3>
-        <p class="text-xs text-gray-600 leading-relaxed">Dòng sữa tắm thảo mộc dịu êm, máy sấy chống ồn, vệ sinh tai kẽ chân và xịt dưỡng bóng mượt.</p>
+      <div class="clay-card overflow-hidden flex flex-col group">
+        <div class="aspect-[16/10] overflow-hidden bg-emerald-50">
+          <img src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=800&q=80" onerror="this.src='/assets/img/services/default-pet.jpg'" alt="Tắm & spa thư giãn" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+        </div>
+        <div class="p-5">
+          <h3 class="font-bold text-base mb-1 text-[#1a3d1a]">🛁 Tắm & spa thư giãn</h3>
+          <p class="text-xs text-gray-600 leading-relaxed">Dòng sữa tắm thảo mộc dịu êm, máy sấy chống ồn, vệ sinh tai kẽ chân và xịt dưỡng bóng mượt.</p>
+        </div>
       </div>
 
-      <div class="clay-card p-6">
-        <div class="text-4xl mb-3">✂️</div>
-        <h3 class="font-bold text-base mb-1 text-[#1a3d1a]">Cắt tỉa tạo kiểu</h3>
-        <p class="text-xs text-gray-600 leading-relaxed">Grooming thẩm mỹ theo giống hoặc theo yêu cầu của bạn, gửi ảnh trước/sau hoàn thiện.</p>
+      <div class="clay-card overflow-hidden flex flex-col group">
+        <div class="aspect-[16/10] overflow-hidden bg-emerald-50">
+          <img src="https://images.pexels.com/photos/19145899/pexels-photo-19145899.jpeg?auto=compress&cs=tinysrgb&w=800" onerror="this.src='/assets/img/services/default-pet.jpg'" alt="Cắt tỉa tạo kiểu" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+        </div>
+        <div class="p-5">
+          <h3 class="font-bold text-base mb-1 text-[#1a3d1a]">✂️ Cắt tỉa tạo kiểu</h3>
+          <p class="text-xs text-gray-600 leading-relaxed">Grooming thẩm mỹ theo giống hoặc theo yêu cầu của bạn, gửi ảnh trước/sau hoàn thiện.</p>
+        </div>
       </div>
+    </div>
+    <div class="text-center mt-8">
+      <a href="/dich-vu.php" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-[#1a3d1a]/15 text-[#1a3d1a] hover:bg-[#1a3d1a] hover:text-white font-bold text-xs shadow-2xs transition-all">
+        <span>Xem tất cả dịch vụ & chọn nhiều dịch vụ</span>
+        <span>→</span>
+      </a>
     </div>
   </section>
 
@@ -965,29 +994,87 @@ require_once __DIR__ . "/includes/header.php";
 
           <form id="f" class="space-y-4" novalidate>
             <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1">Dịch vụ mong muốn</label>
-              <select id="sv" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1a3d1a] bg-gray-50/50">
-                <?php
-                try {
-                    $servicesStmt = $pdo->query("SELECT name, price, is_package FROM services WHERE is_active = 1 ORDER BY is_package DESC, id ASC");
-                    $dbServices = $servicesStmt->fetchAll();
-                    if (!empty($dbServices)) {
-                        foreach ($dbServices as $s) {
-                            $isPkgText = !empty($s['is_package']) ? ' - Gói' : '';
-                            $priceText = number_format((float)$s['price'], 0, ',', '.') . '₫';
-                            echo '<option value="' . e($s['name']) . '">' . e($s['name']) . ' (' . $priceText . $isPkgText . ')</option>';
-                        }
-                    } else {
-                        echo '<option value="Gói Spa & cắt tỉa">Gói Spa & cắt tỉa (320.000₫ - Phổ biến nhất)</option>';
-                        echo '<option value="Gói Cơ bản – Tắm thơm">Gói Cơ bản – Tắm thơm (150.000₫)</option>';
-                    }
-                } catch (Throwable $e) {
-                    echo '<option value="Gói Spa & cắt tỉa">Gói Spa & cắt tỉa (320.000₫ - Phổ biến nhất)</option>';
-                    echo '<option value="Gói Cơ bản – Tắm thơm">Gói Cơ bản – Tắm thơm (150.000₫)</option>';
-                }
-                ?>
-              </select>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-bold text-[#1a3d1a]">Chọn dịch vụ (có thể chọn nhiều dịch vụ) *</label>
+                <span class="text-[11px] font-bold text-[#E86A10] bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                  <span id="selected-count-badge">0</span> dịch vụ
+                </span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1" id="multi-service-grid">
+                <?php if (!empty($homeServices)): ?>
+                  <?php foreach ($homeServices as $idx => $s):
+                    $sid = (int)$s['id'];
+                  ?>
+                    <label class="service-checkbox-card cursor-pointer relative block">
+                      <input
+                        type="checkbox"
+                        name="service_ids[]"
+                        value="<?= $sid ?>"
+                        data-name="<?= e($s['name']) ?>"
+                        data-price="<?= (float)$s['price'] ?>"
+                        data-duration="<?= (int)$s['duration_min'] ?>"
+                        class="sr-only service-checkbox"
+                        <?= $idx === 0 ? 'checked' : '' ?>
+                      />
+                      <div class="svc-card-box flex items-center gap-2.5 p-2 rounded-xl border-2 border-gray-200 bg-white hover:border-[#1a3d1a]/40 transition-all">
+                        <div class="w-10 h-10 rounded-lg overflow-hidden bg-emerald-50 shrink-0">
+                          <img src="<?= e($s['image']) ?>" onerror="this.src='/assets/img/services/default-pet.jpg'" alt="<?= e($s['name']) ?>" class="w-full h-full object-cover" />
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <div class="font-bold text-[11px] text-[#1a3d1a] truncate"><?= e($s['name']) ?></div>
+                          <div class="text-[10px] text-gray-500">
+                            <?= (int)$s['duration_min'] ?>p • <strong class="text-[#E86A10]"><?= number_format((float)$s['price'], 0, ',', '.') ?>₫</strong>
+                          </div>
+                        </div>
+                        <div class="svc-check-circle w-4 h-4 rounded-full border-2 border-gray-300 flex items-center justify-center shrink-0 text-[9px] font-bold text-white">
+                          ✓
+                        </div>
+                      </div>
+                    </label>
+                  <?php endforeach; ?>
+                <?php endif; ?>
+              </div>
             </div>
+
+            <!-- Mã giảm giá & Tổng ước tính -->
+            <div class="rounded-2xl bg-[#EFFDF0]/80 border border-emerald-200 p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <span class="font-semibold text-[#1a3d1a]">⏱ Thời lượng: <strong id="booking-duration-display">0 phút</strong></span>
+                <span class="text-gray-600">Tạm tính: <strong id="booking-subtotal-display">0 ₫</strong></span>
+              </div>
+              <div id="booking-selected-chips" class="flex flex-wrap gap-1 text-[10px]"></div>
+
+              <div class="flex gap-2 pt-1">
+                <input
+                  type="text"
+                  id="booking-promo-input"
+                  placeholder="Mã giảm giá (VD: PAWNEST10, SPAVIP20)"
+                  class="flex-1 px-3 py-1.5 rounded-xl border border-gray-300 bg-white text-xs uppercase font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#1a3d1a]"
+                />
+                <button type="button" id="booking-promo-btn" class="px-3 py-1.5 rounded-xl bg-[#1a3d1a] hover:bg-[#2a5a2a] text-white font-bold text-xs cursor-pointer shrink-0">
+                  Áp dụng
+                </button>
+                <button type="button" id="booking-promo-clear" class="hidden px-2.5 py-1.5 rounded-xl bg-gray-200 text-gray-700 font-bold text-xs cursor-pointer shrink-0">
+                  Bỏ
+                </button>
+              </div>
+              <p id="booking-promo-msg" class="hidden text-[11px] font-semibold"></p>
+
+              <div id="booking-discount-row" class="hidden flex justify-between text-xs text-emerald-700 font-semibold">
+                <span>Giảm giá (<span id="booking-discount-code-label"></span>):</span>
+                <span id="booking-discount-display">-0 ₫</span>
+              </div>
+              <div class="flex justify-between items-center text-xs sm:text-sm font-extrabold text-[#1a3d1a] border-t border-emerald-200/70 pt-1.5">
+                <span>Tổng ước tính:</span>
+                <span id="booking-final-display" class="text-[#E86A10] text-base">0 ₫</span>
+              </div>
+            </div>
+
+            <style>
+              .service-checkbox-card input:checked ~ .svc-card-box { border-color: #E86A10; background-color: #FFF7ED; }
+              .service-checkbox-card input:checked ~ .svc-card-box .svc-check-circle { background-color: #E86A10; border-color: #E86A10; }
+              .service-checkbox-card input:not(:checked) ~ .svc-card-box .svc-check-circle { background-color: transparent; color: transparent; }
+            </style>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>

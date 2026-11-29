@@ -210,7 +210,10 @@ class ProductRepository
             throw new InvalidArgumentException('Số lượng phải lớn hơn 0.');
         }
 
-        $this->pdo->beginTransaction();
+        $ownTx = !$this->pdo->inTransaction();
+        if ($ownTx) {
+            $this->pdo->beginTransaction();
+        }
         try {
             // Khóa dòng sản phẩm để đọc tồn kho chính xác
             $stmt = $this->pdo->prepare('SELECT stock_quantity, name FROM products WHERE id = :id FOR UPDATE');
@@ -242,10 +245,14 @@ class ProductRepository
             // Ghi nhật ký vào inventory_logs
             $this->logTransaction($productId, $changeType, $qty, $currentStock, $newStock, $note, $createdBy);
 
-            $this->pdo->commit();
+            if ($ownTx) {
+                $this->pdo->commit();
+            }
             return true;
         } catch (Throwable $e) {
-            $this->pdo->rollBack();
+            if ($ownTx && $this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
             throw $e;
         }
     }

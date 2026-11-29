@@ -128,14 +128,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const authFormsContainer = document.getElementById('auth-forms-container');
     const userProfileBox = document.getElementById('user-profile-box');
     const navUserLabel = document.getElementById('nav-user-label');
+    const navProfileLink = document.getElementById('nav-profile-link');
     const btnLogout = document.getElementById('btn-logout');
 
     if (!authModal || !btnOpenAuth) return;
 
+    function syncNavAuthUI(userObj) {
+      if (userObj && userObj.name) {
+        if (navUserLabel) navUserLabel.textContent = userObj.name;
+        if (navProfileLink) {
+          navProfileLink.classList.remove('hidden');
+          navProfileLink.classList.add('inline-flex');
+        }
+      } else {
+        if (navUserLabel) navUserLabel.textContent = 'Đăng nhập';
+        if (navProfileLink) {
+          navProfileLink.classList.add('hidden');
+          navProfileLink.classList.remove('inline-flex');
+        }
+      }
+    }
+
     // Kiểm tra trạng thái đăng nhập từ localStorage
     const savedUser = JSON.parse(localStorage.getItem('pawnest_customer') || 'null');
-    if (savedUser && savedUser.name && navUserLabel) {
-      navUserLabel.textContent = savedUser.name;
+    if (savedUser && savedUser.name) {
+      syncNavAuthUI(savedUser);
     }
 
     btnOpenAuth.onclick = () => {
@@ -203,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
               authAlert.textContent = data.message || 'Đăng ký thành công!';
               const userObj = data.customer || { name: fullName, phone };
               localStorage.setItem('pawnest_customer', JSON.stringify(userObj));
-              if (navUserLabel) navUserLabel.textContent = userObj.name;
+              syncNavAuthUI(userObj);
               setTimeout(() => authModal.classList.add('hidden'), 1200);
             } else {
               authAlert.className = 'p-3 rounded-xl mb-4 text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
@@ -237,7 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (data.success) {
             const userObj = data.customer || { name: identifier, phone: identifier };
             localStorage.setItem('pawnest_customer', JSON.stringify(userObj));
-            if (navUserLabel) navUserLabel.textContent = userObj.name;
+            syncNavAuthUI(userObj);
             if (authAlert) {
               authAlert.className = 'p-3 rounded-xl mb-4 text-xs font-semibold bg-green-50 text-green-700 border border-green-200';
               authAlert.textContent = data.message || 'Đăng nhập thành công!';
@@ -263,15 +280,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Đăng xuất
     if (btnLogout) {
-      btnLogout.onclick = () => {
+      btnLogout.onclick = async () => {
         localStorage.removeItem('pawnest_customer');
-        if (navUserLabel) navUserLabel.textContent = 'Đăng nhập';
-        fetch('/api/customer_auth.php', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'logout' })
-        }).catch(() => {});
+        syncNavAuthUI(null);
+        try {
+          await fetch('/api/customer_auth.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'logout' })
+          });
+        } catch (e) {}
         authModal.classList.add('hidden');
+        if (window.location.pathname.includes('ho-so.php')) {
+          window.location.href = '/index.php';
+        }
       };
     }
   })();

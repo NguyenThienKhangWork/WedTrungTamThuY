@@ -169,7 +169,7 @@ class AuthController {
         }
 
         try {
-            $stmt = $this->pdo->prepare('SELECT id, full_name, phone, email, password_hash FROM customers WHERE phone = :id1 OR phone = :id2 OR email = :id3 LIMIT 1');
+            $stmt = $this->pdo->prepare('SELECT id, full_name, phone, email, password_hash, is_active FROM customers WHERE phone = :id1 OR phone = :id2 OR email = :id3 LIMIT 1');
             $stmt->execute(['id1' => $identifier, 'id2' => $cleanPhone, 'id3' => $identifier]);
             $customer = $stmt->fetch();
 
@@ -191,6 +191,12 @@ class AuthController {
             if (!$customer) {
                 http_response_code(401);
                 echo json_encode(['success' => false, 'message' => 'Không tìm thấy tài khoản với số điện thoại hoặc email này.'], JSON_UNESCAPED_UNICODE);
+                return;
+            }
+
+            if (isset($customer['is_active']) && (int)$customer['is_active'] === 0) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Tài khoản của bạn đã bị tạm khóa. Vui lòng liên hệ quản trị viên PawNest để được hỗ trợ.'], JSON_UNESCAPED_UNICODE);
                 return;
             }
 

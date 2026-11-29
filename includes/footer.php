@@ -115,10 +115,18 @@ require_once __DIR__ . '/functions.php';
           <span class="inline-block mt-1 px-3 py-0.5 rounded-full bg-green-50 text-green-700 text-[11px] font-semibold">Tài khoản khách hàng thân thiết</span>
         </div>
         <div class="pt-4 border-t border-gray-100 flex flex-col gap-2">
-          <a href="/dat-lich.php" class="w-full py-2.5 rounded-xl bg-[#E86A10] hover:bg-[#d45e0d] text-white text-xs font-semibold text-center block">
-            Đặt lịch chăm sóc bé mới
+          <a href="/ho-so.php" class="w-full py-2.5 rounded-xl bg-[#1a3d1a] hover:bg-[#2a5a2a] text-white text-xs font-bold text-center block shadow-sm">
+            👤 Mở Hồ sơ Khách hàng Đầy đủ →
           </a>
-          <button id="btn-logout" type="button" class="w-full py-2.5 rounded-xl border border-gray-200 hover:bg-red-50 text-red-600 text-xs font-semibold cursor-pointer">
+          <div class="grid grid-cols-3 gap-1.5 text-[11px] font-semibold">
+            <a href="/ho-so.php?tab=pets" class="py-2 rounded-xl bg-[#EFFDF0] hover:bg-emerald-100 text-[#1a3d1a] text-center">🐾 Bé cưng</a>
+            <a href="/ho-so.php?tab=appointments" class="py-2 rounded-xl bg-[#EFFDF0] hover:bg-emerald-100 text-[#1a3d1a] text-center">📅 Lịch hẹn</a>
+            <a href="/ho-so.php?tab=orders" class="py-2 rounded-xl bg-[#EFFDF0] hover:bg-emerald-100 text-[#1a3d1a] text-center">🛍️ Đơn hàng</a>
+          </div>
+          <a href="/dat-lich.php" class="w-full py-2.5 rounded-xl bg-[#E86A10] hover:bg-[#d45e0d] text-white text-xs font-semibold text-center block">
+            + Đặt lịch chăm sóc bé mới
+          </a>
+          <button id="btn-logout" type="button" class="w-full py-2 rounded-xl border border-gray-200 hover:bg-red-50 text-red-600 text-xs font-semibold cursor-pointer">
             Đăng xuất
           </button>
         </div>
@@ -267,9 +275,11 @@ require_once __DIR__ . '/functions.php';
       return new Intl.NumberFormat('vi-VN', {style:'currency', currency:'VND'}).format(n);
     }
 
-    function openQrModal(petName, serviceName, appointmentId) {
-      const amount = SERVICE_PRICE_MAP[serviceName] || 200000;
-      const desc   = `PawNest DL${appointmentId} ${petName}`.substring(0, 25);
+    function openQrModal(petName, serviceName, appointmentId, customAmount = null, customDesc = null) {
+      const amount = (customAmount !== null && !isNaN(Number(customAmount)))
+        ? Math.max(0, Math.round(Number(customAmount)))
+        : (SERVICE_PRICE_MAP[serviceName] || 200000);
+      const desc   = customDesc ? String(customDesc).substring(0, 25) : `PawNest DL${appointmentId} ${petName}`.substring(0, 25);
       const qrUrl  = `https://img.vietqr.io/image/${VIETQR_BANK}-${VIETQR_ACCOUNT}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(desc)}&accountName=${encodeURIComponent(VIETQR_NAME)}`;
 
       const modal = document.getElementById('qr-modal-global');

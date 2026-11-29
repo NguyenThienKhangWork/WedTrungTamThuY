@@ -1,7 +1,7 @@
 <?php
 /**
  * PawNest & CozyPaws - Quản lý Chi tiết Lịch hẹn (Admin Appointments)
- * Xem danh sách, lọc theo trạng thái, duyệt lịch, đổi trạng thái
+ * Xem danh sách nhiều dịch vụ, mã giảm giá, lọc theo trạng thái, duyệt lịch
  */
 
 declare(strict_types=1);
@@ -14,14 +14,11 @@ Auth::requireRole(['admin', 'receptionist']);
 $repo = new AppointmentRepository();
 $message = '';
 
-// Xử lý đổi trạng thái
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $action = $_POST['action'] ?? '';
     $appId = (int)($_POST['appointment_id'] ?? 0);
     $newStatus = $_POST['status'] ?? '';
     $pdo = Database::getConnection();
 
-    // Xác nhận thanh toán QR
     if ($appId > 0 && isset($_POST['mark_paid'])) {
         $pdo->prepare('UPDATE appointments SET payment_status = "paid" WHERE id = :id')
             ->execute(['id' => $appId]);
@@ -51,41 +48,30 @@ $appointments = $repo->findAll($statusFilter);
     h1, h2, h3, .font-serif-display { font-family: 'Baloo 2', cursive, sans-serif; }
   </style>
 </head>
-<body class="min-h-screen text-gray-800">
-  <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-30">
-    <div class="flex items-center gap-3">
-      <span class="text-2xl">🐾</span>
-      <div>
-        <h1 class="text-lg font-bold text-[#1a3d1a]">Quản lý Lịch hẹn Khám & Spa</h1>
-        <p class="text-xs text-gray-500">Xem và xác nhận lịch hẹn của khách hàng</p>
-      </div>
-    </div>
-    <div class="flex items-center gap-4 text-xs font-semibold">
-      <a href="/admin/dashboard.php" class="text-gray-600 hover:text-[#1a3d1a]">← Bảng điều khiển</a>
-      <a href="/admin/inventory.php" class="text-amber-700 font-bold hover:underline">📦 Kho & Thuốc</a>
-      <a href="/admin/services.php" class="text-gray-600 hover:text-[#1a3d1a]">Dịch vụ & Giá</a>
-      <a href="/admin/gallery.php" class="text-gray-600 hover:text-[#1a3d1a]">Thư viện</a>
-      <a href="/admin/reviews.php" class="text-gray-600 hover:text-[#1a3d1a]">Đánh giá</a>
-      <a href="/admin/login.php?action=logout" class="text-red-600 hover:underline">Đăng xuất</a>
-    </div>
-  </header>
+<body class="min-h-screen text-gray-800 pb-16">
+  <?php
+    $adminTitle  = 'Quản lý Lịch hẹn Khám & Spa';
+    $adminIcon   = '📅';
+    $adminActive = 'appointments';
+    require __DIR__ . '/_header.php';
+  ?>
 
   <main class="max-w-7xl mx-auto p-6 space-y-4">
     <?php if ($message): ?>
-      <div class="p-3 rounded-xl bg-green-50 text-green-700 text-xs border border-green-200">
-        <?= htmlspecialchars($message) ?>
+      <div class="p-3 rounded-xl bg-green-50 text-green-700 text-xs border border-green-200 font-semibold">
+        ✅ <?= htmlspecialchars($message) ?>
       </div>
     <?php endif; ?>
 
     <!-- Filter Bar -->
     <div class="bg-white p-4 rounded-2xl border border-gray-100 flex items-center justify-between flex-wrap gap-3">
-      <div class="flex items-center gap-2 text-xs">
+      <div class="flex items-center gap-2 text-xs flex-wrap">
         <span class="text-gray-500 font-medium">Lọc theo trạng thái:</span>
-        <a href="?status=all" class="px-3 py-1.5 rounded-lg <?= !$statusFilter ? 'bg-[#1a3d1a] text-white' : 'bg-gray-100 text-gray-700' ?>">Tất cả</a>
-        <a href="?status=pending" class="px-3 py-1.5 rounded-lg <?= $statusFilter === 'pending' ? 'bg-amber-600 text-white' : 'bg-gray-100 text-gray-700' ?>">Chờ duyệt</a>
-        <a href="?status=confirmed" class="px-3 py-1.5 rounded-lg <?= $statusFilter === 'confirmed' ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-700' ?>">Đã duyệt</a>
-        <a href="?status=done" class="px-3 py-1.5 rounded-lg <?= $statusFilter === 'done' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700' ?>">Hoàn thành</a>
-        <a href="?status=cancelled" class="px-3 py-1.5 rounded-lg <?= $statusFilter === 'cancelled' ? 'bg-red-600 text-white' : 'bg-gray-100 text-gray-700' ?>">Đã hủy</a>
+        <a href="?status=all" class="px-3 py-1.5 rounded-lg font-semibold <?= !$statusFilter ? 'bg-[#1a3d1a] text-white' : 'bg-gray-100 text-gray-700' ?>">Tất cả</a>
+        <a href="?status=pending" class="px-3 py-1.5 rounded-lg font-semibold <?= $statusFilter === 'pending' ? 'bg-amber-600 text-white' : 'bg-gray-100 text-gray-700' ?>">Chờ duyệt</a>
+        <a href="?status=confirmed" class="px-3 py-1.5 rounded-lg font-semibold <?= $statusFilter === 'confirmed' ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-700' ?>">Đã duyệt</a>
+        <a href="?status=done" class="px-3 py-1.5 rounded-lg font-semibold <?= $statusFilter === 'done' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700' ?>">Hoàn thành</a>
+        <a href="?status=cancelled" class="px-3 py-1.5 rounded-lg font-semibold <?= $statusFilter === 'cancelled' ? 'bg-red-600 text-white' : 'bg-gray-100 text-gray-700' ?>">Đã hủy</a>
       </div>
       <div class="text-xs text-gray-500">
         Tìm thấy <strong><?= count($appointments) ?></strong> lịch hẹn
@@ -100,9 +86,9 @@ $appointments = $repo->findAll($statusFilter);
             <tr>
               <th class="p-4">Mã</th>
               <th>Khách hàng & Bé cưng</th>
-              <th>Dịch vụ & Giá</th>
+              <th>Dịch vụ đã chọn & Tổng tiền</th>
               <th>Thời gian hẹn</th>
-              <th>Nhân sự phụ trách</th>
+              <th>Nhân sự</th>
               <th>Thanh toán</th>
               <th>Trạng thái</th>
               <th class="p-4 text-right">Thao tác</th>
@@ -111,22 +97,37 @@ $appointments = $repo->findAll($statusFilter);
           <tbody class="divide-y divide-gray-100">
             <?php if (empty($appointments)): ?>
               <tr>
-                <td colspan="7" class="p-8 text-center text-gray-400">Không có lịch hẹn nào.</td>
+                <td colspan="8" class="p-8 text-center text-gray-400">Không có lịch hẹn nào.</td>
               </tr>
             <?php else: ?>
               <?php foreach ($appointments as $app): ?>
                 <tr class="hover:bg-gray-50/50">
                   <td class="p-4 font-bold text-gray-700">#<?= $app['id'] ?></td>
-                  <td>
+                  <td class="py-3 pr-3">
                     <div class="font-semibold text-gray-900"><?= htmlspecialchars($app['customer_name']) ?></div>
                     <div class="text-gray-500"><?= htmlspecialchars($app['pet_name']) ?> (<?= htmlspecialchars($app['pet_species']) ?>) • <?= htmlspecialchars($app['customer_phone']) ?></div>
                     <?php if (!empty($app['note'])): ?>
-                      <div class="text-[10px] text-gray-400 italic">Ghi chú: <?= htmlspecialchars($app['note']) ?></div>
+                      <div class="text-[10px] text-gray-400 italic mt-0.5">Ghi chú: <?= htmlspecialchars($app['note']) ?></div>
                     <?php endif; ?>
                   </td>
-                  <td>
-                    <div class="font-medium text-gray-800"><?= htmlspecialchars($app['service_name']) ?></div>
-                    <div class="text-gray-400 font-semibold"><?= number_format((float)$app['service_price'], 0, ',', '.') ?> ₫</div>
+                  <td class="py-3 pr-3 max-w-xs">
+                    <div class="flex flex-wrap gap-1 mb-1">
+                      <?php foreach ($app['services'] as $svcItem): ?>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-100 text-[#1a3d1a] text-[10px] font-semibold">
+                          <?= htmlspecialchars($svcItem['service_name']) ?>
+                        </span>
+                      <?php endforeach; ?>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                      <span class="font-extrabold text-[#1a3d1a]"><?= number_format((float)$app['total_price'], 0, ',', '.') ?> ₫</span>
+                      <?php if (!empty($app['discount_code']) && (float)$app['discount_amount'] > 0): ?>
+                        <span class="text-gray-400 line-through"><?= number_format((float)$app['subtotal_price'], 0, ',', '.') ?> ₫</span>
+                        <span class="px-1.5 py-0.2 rounded bg-amber-100 text-[#E86A10] font-mono font-bold text-[10px]">
+                          🎟️ <?= htmlspecialchars($app['discount_code']) ?> (-<?= number_format((float)$app['discount_amount'], 0, ',', '.') ?>đ)
+                        </span>
+                      <?php endif; ?>
+                      <span class="text-gray-400">• <?= (int)$app['total_duration'] ?> phút</span>
+                    </div>
                   </td>
                   <td>
                     <div class="font-semibold text-[#1a3d1a]"><?= date('H:i', strtotime($app['start_at'])) ?></div>
@@ -163,10 +164,10 @@ $appointments = $repo->findAll($statusFilter);
                     <?php elseif ($app['status'] === 'done'): ?>
                       <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px]">Đã hoàn thành</span>
                     <?php else: ?>
-                      <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 font-bold text-[10px]"><?= $app['status'] ?></span>
+                      <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 font-bold text-[10px]"><?= htmlspecialchars($app['status']) ?></span>
                     <?php endif; ?>
                   </td>
-                  <td class="p-4 text-right">
+                  <td class="p-4 text-right whitespace-nowrap">
                     <form method="POST" class="inline-flex gap-1.5 items-center">
                       <input type="hidden" name="appointment_id" value="<?= $app['id'] ?>">
                       <?php if ($app['status'] === 'pending'): ?>
