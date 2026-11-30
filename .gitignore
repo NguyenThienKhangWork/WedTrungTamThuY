@@ -1,5 +1,7 @@
 node_modules
 dist
+.phpunit.result.cache
+/vendor/
 .DS_Store
 *.local
 .env
