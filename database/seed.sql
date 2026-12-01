@@ -83,11 +83,13 @@ INSERT INTO gallery (id, pet_id, image_before, image_after, caption, has_consent
 (3, 3, 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=80', 'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=600&q=80', 'Bé Mochi tạo kiểu Teddy Bear tròn xoe', 1, 1)
 ON DUPLICATE KEY UPDATE caption = VALUES(caption);
 
--- 11. Lịch sử thông báo
-INSERT INTO notifications (id, appointment_id, channel, type, recipient, message, status) VALUES
-(1, 1, 'zalo', 'confirm', '0912345678', 'PawNest xác nhận lịch hẹn #1 cho bé Bơ lúc 09:30 ngày 16/11/2026.', 'sent'),
-(2, 2, 'email', 'confirm', 'minhquan@gmail.com', 'PawNest xác nhận lịch hẹn #2 (Gói Toàn diện) cho bé Mướp.', 'sent')
-ON DUPLICATE KEY UPDATE message = VALUES(message);
+-- 11. Lịch sử thông báo đa kênh & In-App
+INSERT INTO notifications (id, customer_id, appointment_id, audience, channel, type, title, recipient, message, target_url, is_read, status) VALUES
+(1, 1, 1, 'customer', 'zalo', 'confirm', 'Xác nhận lịch hẹn #1', '0912345678', 'PawNest xác nhận lịch hẹn #1 cho bé Bơ lúc 09:30 ngày 16/11/2026.', '/ho-so.php?tab=appointments', 0, 'sent'),
+(2, 2, 2, 'customer', 'email', 'confirm', 'Xác nhận lịch hẹn #2', 'minhquan@gmail.com', 'PawNest xác nhận lịch hẹn #2 (Gói Toàn diện) cho bé Mướp.', '/ho-so.php?tab=appointments', 0, 'sent'),
+(3, 1, NULL, 'customer', 'in_app', 'promo', 'Ưu đãi Thành viên Spa -20%', '0912345678', 'Nhập mã SPAVIP20 khi đặt lịch tắm spa & cắt tỉa để được giảm 20% (tối đa 120.000đ).', '/dat-lich.php', 0, 'sent'),
+(4, NULL, NULL, 'admin', 'in_app', 'stock_alert', 'Cảnh báo tồn kho thuốc thiết yếu', 'Admin', 'Thuốc NexGard Spectra (còn 3) và Drontal Plus (còn 4) đang dưới ngưỡng tồn an toàn.', '/admin/inventory.php', 0, 'sent')
+ON DUPLICATE KEY UPDATE title = VALUES(title), message = VALUES(message);
 
 -- 12. Hàng hóa, thuốc, thức ăn & vật tư thú y
 INSERT INTO products (id, sku, name, category, price, cost_price, stock_quantity, min_stock, unit, image, description, is_critical, status) VALUES

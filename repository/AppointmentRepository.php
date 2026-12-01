@@ -9,6 +9,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/ServiceRepository.php';
 require_once __DIR__ . '/DiscountRepository.php';
+require_once __DIR__ . '/NotificationRepository.php';
 
 class AppointmentRepository {
     private PDO $pdo;
@@ -192,15 +193,32 @@ class AppointmentRepository {
                 (new DiscountRepository($this->pdo))->incrementUsage($discountId);
             }
 
-            // 9. Ghi nhận lịch sử thông báo đặt lịch vào notifications
-            $insNotif = $this->pdo->prepare('
-                INSERT INTO notifications (appointment_id, channel, type, recipient, message, status)
-                VALUES (:aid, "zalo", "confirm", :rcp, :msg, "sent")
-            ');
-            $insNotif->execute([
-                'aid' => $appointmentId,
-                'rcp' => (string)($data['phone'] ?? ''),
-                'msg' => "Tiếp nhận lịch hẹn #{$appointmentId}: {$combinedNames} lúc " . date('H:i d/m/Y', strtotime($startAt)),
+            // 9. Ghi nhận thông báo đặt lịch cho Khách hàng & Quản trị viên
+            $notifRepo = new NotificationRepository($this->pdo);
+            $timeDisplay = date('H:i d/m/Y', strtotime($startAt));
+            $notifRepo->create([
+                'customer_id'    => $customerId,
+                'appointment_id' => $appointmentId,
+                'audience'       => 'customer',
+                'channel'        => 'zalo',
+                'type'           => 'confirm',
+                'title'          => "Đặt lịch hẹn #{$appointmentId} thành công",
+                'recipient'      => (string)($data['phone'] ?? ''),
+                'message'        => "Tiếp nhận lịch hẹn #{$appointmentId}: {$combinedNames} lúc {$timeDisplay}.",
+                'target_url'     => '/ho-so.php?tab=appointments',
+                'status'         => 'sent',
+            ]);
+            $notifRepo->create([
+                'customer_id'    => $customerId,
+                'appointment_id' => $appointmentId,
+                'audience'       => 'admin',
+                'channel'        => 'in_app',
+                'type'           => 'system',
+                'title'          => "Lịch hẹn mới #{$appointmentId}",
+                'recipient'      => 'Admin / Lễ tân',
+                'message'        => trim((string)($data['owner_name'] ?? 'Khách hàng')) . " ({$data['phone']}) vừa đặt {$combinedNames} lúc {$timeDisplay}.",
+                'target_url'     => '/admin/appointments.php?status=pending',
+                'status'         => 'sent',
             ]);
 
             $this->pdo->commit();
@@ -304,22 +322,58 @@ class AppointmentRepository {
     }
 
     /**
-     * Cập nhật trạng thái lịch hẹn & ghi thông báo tương ứng
+     * Cập nhật trạng thái lịch hẹn & ghi thông báo tương ứng cho khách hàng
      */
     public function updateStatus(int $id, string $status): bool {
         $stmt = $this->pdo->prepare('UPDATE appointments SET status = :status WHERE id = :id');
         $ok = $stmt->execute(['status' => $status, 'id' => $id]);
-        if ($ok && in_array($status, ['confirmed', 'cancelled'], true)) {
-            $type = $status === 'confirmed' ? 'confirm' : 'cancelled';
-            $msg  = $status === 'confirmed'
-                ? "Lịch hẹn #{$id} đã được xác nhận bởi phòng khám."
-                : "Lịch hẹn #{$id} đã chuyển sang trạng thái hủy.";
-            $this->pdo->prepare('
-                INSERT INTO notifications (appointment_id, channel, type, recipient, message, status)
-                SELECT a.id, "zalo", :ntype, c.phone, :msg, "sent"
-                FROM appointments a JOIN customers c ON a.customer_id = c.id
+        if ($ok && in_array($status, ['confirmed', 'done', 'cancelled', 'no_show'], true)) {
+            $infoStmt = $this->pdo->prepare('
+                SELECT a.id, a.customer_id, a.start_at, c.phone, p.name AS pet_name
+                FROM appointments a
+                JOIN customers c ON a.customer_id = c.id
+                JOIN pets p ON a.pet_id = p.id
                 WHERE a.id = :id LIMIT 1
-            ')->execute(['ntype' => $type, 'msg' => $msg, 'id' => $id]);
+            ');
+            $infoStmt->execute(['id' => $id]);
+            $info = $infoStmt->fetch();
+            if ($info) {
+                $timeStr = date('H:i d/m/Y', strtotime((string)$info['start_at']));
+                [$type, $title, $msg] = match ($status) {
+                    'confirmed' => [
+                        'confirm',
+                        "Lịch hẹn #{$id} đã được xác nhận",
+                        "Phòng khám đã duyệt lịch hẹn #{$id} cho bé {$info['pet_name']} lúc {$timeStr}. Rất hân hạnh được đón tiếp!",
+                    ],
+                    'done' => [
+                        'completed',
+                        "Hoàn thành lịch hẹn #{$id} 🌟",
+                        "Bé {$info['pet_name']} đã hoàn thành dịch vụ tại PawNest. Hãy chia sẻ đánh giá 5 sao trong Hồ sơ của bạn nhé!",
+                    ],
+                    'no_show' => [
+                        'cancelled',
+                        "Lịch hẹn #{$id} đã quá giờ hẹn",
+                        "Lịch hẹn #{$id} lúc {$timeStr} cho bé {$info['pet_name']} được ghi nhận vắng mặt. Hãy đặt lại lịch khi bạn sẵn sàng.",
+                    ],
+                    default => [
+                        'cancelled',
+                        "Lịch hẹn #{$id} đã bị hủy",
+                        "Lịch hẹn #{$id} cho bé {$info['pet_name']} lúc {$timeStr} đã chuyển sang trạng thái hủy.",
+                    ],
+                };
+                (new NotificationRepository($this->pdo))->create([
+                    'customer_id'    => (int)$info['customer_id'],
+                    'appointment_id' => $id,
+                    'audience'       => 'customer',
+                    'channel'        => 'zalo',
+                    'type'           => $type,
+                    'title'          => $title,
+                    'recipient'      => (string)$info['phone'],
+                    'message'        => $msg,
+                    'target_url'     => '/ho-so.php?tab=appointments',
+                    'status'         => 'sent',
+                ]);
+            }
         }
         return $ok;
     }

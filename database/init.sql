@@ -193,19 +193,33 @@ CREATE TABLE IF NOT EXISTS gallery (
         FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 11. Lịch sử thông báo nhắc lịch (notifications)
+-- 11. Lịch sử thông báo đa kênh & In-App (notifications)
 CREATE TABLE IF NOT EXISTS notifications (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    appointment_id INT NOT NULL,
-    channel ENUM('email', 'sms', 'zalo') NOT NULL DEFAULT 'zalo',
-    type ENUM('confirm', 'reminder_24h', 'reminder_2h', 'cancelled') NOT NULL DEFAULT 'confirm',
+    customer_id INT NULL,
+    appointment_id INT NULL,
+    shop_order_id INT NULL,
+    audience ENUM('customer', 'admin', 'all') NOT NULL DEFAULT 'customer',
+    channel ENUM('in_app', 'email', 'sms', 'zalo') NOT NULL DEFAULT 'zalo',
+    type ENUM('confirm', 'reminder_24h', 'reminder_2h', 'cancelled', 'completed', 'order', 'payment', 'promo', 'stock_alert', 'review', 'system') NOT NULL DEFAULT 'confirm',
+    title VARCHAR(180) NULL,
     recipient VARCHAR(100) NULL,
     message TEXT NULL,
+    target_url VARCHAR(255) NULL,
+    is_read TINYINT(1) NOT NULL DEFAULT 0,
+    read_at DATETIME NULL,
     sent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     status ENUM('pending', 'sent', 'failed') NOT NULL DEFAULT 'sent',
+    INDEX idx_notif_customer (customer_id),
     INDEX idx_notif_appointment (appointment_id),
+    INDEX idx_notif_order (shop_order_id),
+    INDEX idx_notif_audience_read (audience, is_read),
+    CONSTRAINT fk_notif_customer
+        FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
     CONSTRAINT fk_notif_appointment
-        FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE
+        FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE,
+    CONSTRAINT fk_notif_order
+        FOREIGN KEY (shop_order_id) REFERENCES shop_orders(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 12. Hàng hóa & Dược thú y (products)
@@ -364,10 +378,12 @@ INSERT INTO gallery (id, pet_id, image_before, image_after, caption, has_consent
 (3, 3, 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=80', 'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=600&q=80', 'Bé Mochi tạo kiểu Teddy Bear tròn xoe', 1, 1)
 ON DUPLICATE KEY UPDATE caption = VALUES(caption);
 
-INSERT INTO notifications (id, appointment_id, channel, type, recipient, message, status) VALUES
-(1, 1, 'zalo', 'confirm', '0912345678', 'PawNest xác nhận lịch hẹn #1 cho bé Bơ lúc 09:30 ngày 16/11/2026.', 'sent'),
-(2, 2, 'email', 'confirm', 'minhquan@gmail.com', 'PawNest xác nhận lịch hẹn #2 (Gói Toàn diện) cho bé Mướp.', 'sent')
-ON DUPLICATE KEY UPDATE message = VALUES(message);
+INSERT INTO notifications (id, customer_id, appointment_id, audience, channel, type, title, recipient, message, target_url, is_read, status) VALUES
+(1, 1, 1, 'customer', 'zalo', 'confirm', 'Xác nhận lịch hẹn #1', '0912345678', 'PawNest xác nhận lịch hẹn #1 cho bé Bơ lúc 09:30 ngày 16/11/2026.', '/ho-so.php?tab=appointments', 0, 'sent'),
+(2, 2, 2, 'customer', 'email', 'confirm', 'Xác nhận lịch hẹn #2', 'minhquan@gmail.com', 'PawNest xác nhận lịch hẹn #2 (Gói Toàn diện) cho bé Mướp.', '/ho-so.php?tab=appointments', 0, 'sent'),
+(3, 1, NULL, 'customer', 'in_app', 'promo', 'Ưu đãi Thành viên Spa -20%', '0912345678', 'Nhập mã SPAVIP20 khi đặt lịch tắm spa & cắt tỉa để được giảm 20% (tối đa 120.000đ).', '/dat-lich.php', 0, 'sent'),
+(4, NULL, NULL, 'admin', 'in_app', 'stock_alert', 'Cảnh báo tồn kho thuốc thiết yếu', 'Admin', 'Thuốc NexGard Spectra (còn 3) và Drontal Plus (còn 4) đang dưới ngưỡng tồn an toàn.', '/admin/inventory.php', 0, 'sent')
+ON DUPLICATE KEY UPDATE title = VALUES(title), message = VALUES(message);
 
 INSERT INTO products (id, sku, name, category, price, cost_price, stock_quantity, min_stock, unit, image, description, is_critical, status) VALUES
 (1, 'MED-VAC-01', 'Vaccine Vanguard Plus 5/L (Phòng 5 bệnh chó)', 'medicine', 250000, 150000, 12, 10, 'Liều', 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=600&q=80', 'Vắc xin phòng 5 bệnh nguy hiểm: Parvovirus, Care, Viêm gan, Ho cũi chó, Phó cúm. Cần trữ lạnh 2-8°C.', 1, 'active'),

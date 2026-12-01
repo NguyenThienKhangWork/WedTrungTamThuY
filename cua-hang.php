@@ -357,10 +357,14 @@ function formatShopPrice(float|int $p): string {
       updateTotalDisplay();
 
       // Điền sẵn thông tin khách đã đăng nhập
-      const savedUser = JSON.parse(localStorage.getItem('pawnest_customer') || 'null');
-      if (savedUser) {
-        if (savedUser.name) document.getElementById('order-name').value = savedUser.name;
-        if (savedUser.phone) document.getElementById('order-phone').value = savedUser.phone;
+      try {
+        const savedUser = JSON.parse(localStorage.getItem('pawnest_customer') || 'null');
+        if (savedUser && typeof savedUser === 'object') {
+          if (savedUser.name) document.getElementById('order-name').value = savedUser.name;
+          if (savedUser.phone) document.getElementById('order-phone').value = savedUser.phone;
+        }
+      } catch (e) {
+        localStorage.removeItem('pawnest_customer');
       }
 
       document.getElementById('order-alert').classList.add('hidden');
@@ -487,6 +491,9 @@ function formatShopPrice(float|int $p): string {
           const data = await res.json();
 
           if (data.success) {
+            if (typeof window.refreshCustomerNotifications === 'function') {
+              window.refreshCustomerNotifications();
+            }
             alertBox.className = 'p-3 rounded-xl mb-4 text-xs font-semibold bg-green-50 text-green-800 border border-green-200';
             alertBox.textContent = data.message + (data.discount_code ? ` (Đã giảm ${formatVND(data.discount_amount)})` : '');
             alertBox.classList.remove('hidden');

@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../repository/AppointmentRepository.php';
+require_once __DIR__ . '/../repository/NotificationRepository.php';
 
 Auth::requireRole(['admin', 'receptionist']);
 
@@ -22,6 +23,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($appId > 0 && isset($_POST['mark_paid'])) {
         $pdo->prepare('UPDATE appointments SET payment_status = "paid" WHERE id = :id')
             ->execute(['id' => $appId]);
+        $payInfo = $pdo->prepare('SELECT a.customer_id, a.total_price, c.phone FROM appointments a JOIN customers c ON a.customer_id = c.id WHERE a.id = :id LIMIT 1');
+        $payInfo->execute(['id' => $appId]);
+        if ($pRow = $payInfo->fetch()) {
+            (new NotificationRepository($pdo))->create([
+                'customer_id'    => (int)$pRow['customer_id'],
+                'appointment_id' => $appId,
+                'audience'       => 'customer',
+                'channel'        => 'zalo',
+                'type'           => 'payment',
+                'title'          => "Xác nhận thanh toán lịch #{$appId}",
+                'recipient'      => (string)$pRow['phone'],
+                'message'        => 'PawNest đã nhận đủ thanh toán ' . number_format((float)$pRow['total_price'], 0, ',', '.') . "đ cho lịch hẹn #{$appId}. Xin cảm ơn!",
+                'target_url'     => '/ho-so.php?tab=appointments',
+                'status'         => 'sent',
+            ]);
+        }
         $message = 'Đã xác nhận thanh toán cho lịch hẹn #' . $appId . '!';
     } elseif ($appId > 0 && in_array($newStatus, ['pending', 'confirmed', 'done', 'cancelled', 'no_show'], true)) {
         if ($repo->updateStatus($appId, $newStatus)) {

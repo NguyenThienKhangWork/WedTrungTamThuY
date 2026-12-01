@@ -78,16 +78,49 @@ if (!colExists($pdo, 'gallery', 'created_at')) {
 }
 $pdo->exec("
     ALTER TABLE notifications
-    MODIFY COLUMN channel ENUM('email', 'sms', 'zalo') NOT NULL DEFAULT 'zalo',
-    MODIFY COLUMN type ENUM('confirm', 'reminder_24h', 'reminder_2h', 'cancelled') NOT NULL DEFAULT 'confirm',
+    MODIFY COLUMN appointment_id INT NULL,
+    MODIFY COLUMN channel ENUM('in_app', 'email', 'sms', 'zalo') NOT NULL DEFAULT 'zalo',
+    MODIFY COLUMN type ENUM('confirm', 'reminder_24h', 'reminder_2h', 'cancelled', 'completed', 'order', 'payment', 'promo', 'stock_alert', 'review', 'system') NOT NULL DEFAULT 'confirm',
     MODIFY COLUMN status ENUM('pending', 'sent', 'failed') NOT NULL DEFAULT 'sent'
 ");
+if (!colExists($pdo, 'notifications', 'customer_id')) {
+    $pdo->exec('ALTER TABLE notifications ADD COLUMN customer_id INT NULL AFTER id');
+    $pdo->exec('ALTER TABLE notifications ADD INDEX idx_notif_customer (customer_id)');
+    $pdo->exec('ALTER TABLE notifications ADD CONSTRAINT fk_notif_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE');
+}
+if (!colExists($pdo, 'notifications', 'shop_order_id')) {
+    $pdo->exec('ALTER TABLE notifications ADD COLUMN shop_order_id INT NULL AFTER appointment_id');
+    $pdo->exec('ALTER TABLE notifications ADD INDEX idx_notif_order (shop_order_id)');
+    $pdo->exec('ALTER TABLE notifications ADD CONSTRAINT fk_notif_order FOREIGN KEY (shop_order_id) REFERENCES shop_orders(id) ON DELETE SET NULL');
+}
+if (!colExists($pdo, 'notifications', 'audience')) {
+    $pdo->exec("ALTER TABLE notifications ADD COLUMN audience ENUM('customer', 'admin', 'all') NOT NULL DEFAULT 'customer' AFTER shop_order_id");
+}
+if (!colExists($pdo, 'notifications', 'title')) {
+    $pdo->exec('ALTER TABLE notifications ADD COLUMN title VARCHAR(180) NULL AFTER type');
+}
 if (!colExists($pdo, 'notifications', 'recipient')) {
-    $pdo->exec('ALTER TABLE notifications ADD COLUMN recipient VARCHAR(100) NULL AFTER type');
+    $pdo->exec('ALTER TABLE notifications ADD COLUMN recipient VARCHAR(100) NULL AFTER title');
 }
 if (!colExists($pdo, 'notifications', 'message')) {
     $pdo->exec('ALTER TABLE notifications ADD COLUMN message TEXT NULL AFTER recipient');
 }
+if (!colExists($pdo, 'notifications', 'target_url')) {
+    $pdo->exec('ALTER TABLE notifications ADD COLUMN target_url VARCHAR(255) NULL AFTER message');
+}
+if (!colExists($pdo, 'notifications', 'is_read')) {
+    $pdo->exec('ALTER TABLE notifications ADD COLUMN is_read TINYINT(1) NOT NULL DEFAULT 0 AFTER target_url');
+}
+if (!colExists($pdo, 'notifications', 'read_at')) {
+    $pdo->exec('ALTER TABLE notifications ADD COLUMN read_at DATETIME NULL AFTER is_read');
+}
+if (!idxExists($pdo, 'notifications', 'idx_notif_audience_read')) {
+    $pdo->exec('ALTER TABLE notifications ADD INDEX idx_notif_audience_read (audience, is_read)');
+}
+// Backfill customer_id, title & target_url cho các bản ghi thông báo cũ
+$pdo->exec("UPDATE notifications n JOIN appointments a ON n.appointment_id = a.id SET n.customer_id = a.customer_id WHERE n.customer_id IS NULL");
+$pdo->exec("UPDATE notifications SET title = CONCAT('Thông báo lịch hẹn #', appointment_id) WHERE title IS NULL AND appointment_id IS NOT NULL");
+$pdo->exec("UPDATE notifications SET target_url = '/ho-so.php?tab=appointments' WHERE target_url IS NULL AND appointment_id IS NOT NULL");
 
 // 3. Sửa mojibake UTF-8 và chuẩn hóa kiểu tiền tệ VND (DECIMAL(12,0)) cho products & inventory_logs
 $pdo->exec("
@@ -254,11 +287,29 @@ if ((int)$pdo->query('SELECT COUNT(*) FROM gallery')->fetchColumn() === 0) {
 
 if ((int)$pdo->query('SELECT COUNT(*) FROM notifications')->fetchColumn() === 0) {
     $pdo->exec("
-        INSERT INTO notifications (appointment_id, channel, type, recipient, message, status)
-        SELECT a.id, 'zalo', 'confirm', c.phone, CONCAT('PawNest xác nhận lịch hẹn #', a.id, ' lúc ', DATE_FORMAT(a.start_at, '%H:%i %d/%m/%Y')), 'sent'
+        INSERT INTO notifications (customer_id, appointment_id, audience, channel, type, title, recipient, message, target_url, is_read, status)
+        SELECT a.customer_id, a.id, 'customer', 'zalo', 'confirm',
+               CONCAT('Xác nhận lịch hẹn #', a.id),
+               c.phone,
+               CONCAT('PawNest xác nhận lịch hẹn #', a.id, ' lúc ', DATE_FORMAT(a.start_at, '%H:%i %d/%m/%Y')),
+               '/ho-so.php?tab=appointments',
+               0, 'sent'
         FROM appointments a
         JOIN customers c ON a.customer_id = c.id
         ORDER BY a.id ASC LIMIT 3
+    ");
+}
+if ((int)$pdo->query("SELECT COUNT(*) FROM notifications WHERE audience = 'admin'")->fetchColumn() === 0) {
+    $pdo->exec("
+        INSERT INTO notifications (customer_id, appointment_id, audience, channel, type, title, recipient, message, target_url, is_read, status)
+        VALUES (NULL, NULL, 'admin', 'in_app', 'stock_alert', 'Cảnh báo tồn kho thuốc thiết yếu', 'Admin', 'Kiểm tra các loại vắc xin và thuốc điều trị đang dưới ngưỡng an toàn trong Kho dược.', '/admin/inventory.php', 0, 'sent')
+    ");
+}
+if ((int)$pdo->query("SELECT COUNT(*) FROM notifications WHERE type = 'promo'")->fetchColumn() === 0) {
+    $pdo->exec("
+        INSERT INTO notifications (customer_id, appointment_id, audience, channel, type, title, recipient, message, target_url, is_read, status)
+        SELECT id, NULL, 'customer', 'in_app', 'promo', 'Ưu đãi Thành viên Spa -20%', phone, 'Nhập mã SPAVIP20 khi đặt lịch tắm spa & cắt tỉa để được giảm 20% (tối đa 120.000đ).', '/dat-lich.php', 0, 'sent'
+        FROM customers WHERE id IN (1, 2)
     ");
 }
 

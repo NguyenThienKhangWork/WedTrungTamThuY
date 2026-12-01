@@ -368,6 +368,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (checkboxes[0]) checkboxes[0].checked = true;
         clearBookingPromo();
         renderBookingSummary();
+        if (typeof window.refreshCustomerNotifications === 'function') {
+          window.refreshCustomerNotifications();
+        }
         return;
       } else {
         if (alertBox) {

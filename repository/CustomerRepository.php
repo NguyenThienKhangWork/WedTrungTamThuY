@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/NotificationRepository.php';
 
 class CustomerRepository {
     private PDO $pdo;
@@ -226,14 +227,33 @@ class CustomerRepository {
         $upd = $this->pdo->prepare('UPDATE appointments SET status = "cancelled" WHERE id = :aid AND customer_id = :cid');
         $ok = $upd->execute(['aid' => $appointmentId, 'cid' => $customerId]);
         if ($ok) {
-            $this->pdo->prepare('
-                INSERT INTO notifications (appointment_id, channel, type, recipient, message, status)
-                SELECT a.id, "zalo", "cancelled", c.phone, :msg, "sent"
-                FROM appointments a JOIN customers c ON a.customer_id = c.id
-                WHERE a.id = :aid LIMIT 1
-            ')->execute([
-                'msg' => "Khách hàng đã tự hủy lịch hẹn #{$appointmentId} trên cổng Hồ sơ.",
-                'aid' => $appointmentId,
+            $cStmt = $this->pdo->prepare('SELECT full_name, phone FROM customers WHERE id = :cid LIMIT 1');
+            $cStmt->execute(['cid' => $customerId]);
+            $custRow = $cStmt->fetch() ?: ['full_name' => 'Khách hàng', 'phone' => ''];
+            $notifRepo = new NotificationRepository($this->pdo);
+            $notifRepo->create([
+                'customer_id'    => $customerId,
+                'appointment_id' => $appointmentId,
+                'audience'       => 'customer',
+                'channel'        => 'zalo',
+                'type'           => 'cancelled',
+                'title'          => "Bạn đã hủy lịch hẹn #{$appointmentId}",
+                'recipient'      => (string)$custRow['phone'],
+                'message'        => "Bạn đã tự hủy lịch hẹn #{$appointmentId} trên cổng Hồ sơ Thành viên.",
+                'target_url'     => '/ho-so.php?tab=appointments',
+                'status'         => 'sent',
+            ]);
+            $notifRepo->create([
+                'customer_id'    => $customerId,
+                'appointment_id' => $appointmentId,
+                'audience'       => 'admin',
+                'channel'        => 'in_app',
+                'type'           => 'system',
+                'title'          => "Khách tự hủy lịch #{$appointmentId}",
+                'recipient'      => 'Admin / Lễ tân',
+                'message'        => "{$custRow['full_name']} ({$custRow['phone']}) vừa hủy trực tuyến lịch hẹn #{$appointmentId}.",
+                'target_url'     => '/admin/appointments.php?status=cancelled',
+                'status'         => 'sent',
             ]);
         }
         return $ok;
@@ -262,12 +282,28 @@ class CustomerRepository {
         }
 
         $ins = $this->pdo->prepare('INSERT INTO reviews (appointment_id, rating, content, status, created_at) VALUES (:aid, :rating, :content, "approved", NOW())');
+        $cleanRating = max(1, min(5, $rating));
         $ins->execute([
             'aid'     => $appointmentId,
-            'rating'  => max(1, min(5, $rating)),
+            'rating'  => $cleanRating,
             'content' => $contentClean,
         ]);
-        return (int)$this->pdo->lastInsertId();
+        $reviewId = (int)$this->pdo->lastInsertId();
+
+        (new NotificationRepository($this->pdo))->create([
+            'customer_id'    => $customerId,
+            'appointment_id' => $appointmentId,
+            'audience'       => 'admin',
+            'channel'        => 'in_app',
+            'type'           => 'review',
+            'title'          => "Đánh giá {$cleanRating}★ mới cho lịch #{$appointmentId}",
+            'recipient'      => 'Admin / Lễ tân',
+            'message'        => mb_substr($contentClean, 0, 140, 'UTF-8'),
+            'target_url'     => '/admin/reviews.php',
+            'status'         => 'sent',
+        ]);
+
+        return $reviewId;
     }
 
     // ==================== LỊCH SỬ ĐƠN HÀNG & VOUCHER ====================

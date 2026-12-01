@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../repository/ProductRepository.php';
+require_once __DIR__ . '/../repository/NotificationRepository.php';
 
 Auth::requireRole(['admin', 'receptionist']);
 
@@ -33,6 +34,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $repo->adjustStock($productId, $changeType, $qty, $note, $currentUser);
+            $prodItem = $repo->findById($productId);
+            if ($prodItem && (int)$prodItem['is_critical'] === 1 && (int)$prodItem['stock_quantity'] <= (int)$prodItem['min_stock']) {
+                (new NotificationRepository())->create([
+                    'audience'   => 'admin',
+                    'channel'    => 'in_app',
+                    'type'       => 'stock_alert',
+                    'title'      => "Cảnh báo tồn thấp: {$prodItem['name']}",
+                    'recipient'  => 'Admin',
+                    'message'    => "{$prodItem['name']} vừa điều chỉnh kho còn {$prodItem['stock_quantity']} {$prodItem['unit']} (dưới ngưỡng {$prodItem['min_stock']}).",
+                    'target_url' => '/admin/inventory.php',
+                    'status'     => 'sent',
+                ]);
+            }
             $typeLabel = ($changeType === 'import') ? 'Nhập kho' : 'Xuất kho / Dùng điều trị';
             $message = "Thành công: Đã thực hiện {$typeLabel} ({$qty} sản phẩm).";
         } elseif ($action === 'create_product') {

@@ -9,6 +9,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../repository/ProductRepository.php';
 require_once __DIR__ . '/../repository/DiscountRepository.php';
+require_once __DIR__ . '/../repository/NotificationRepository.php';
 require_once __DIR__ . '/../models/Product.php';
 require_once __DIR__ . '/../includes/validator.php';
 
@@ -186,6 +187,52 @@ class ShopController {
 
             if ($discountId !== null && $discountId > 0) {
                 (new DiscountRepository($pdo))->incrementUsage($discountId);
+            }
+
+            // Ghi thông báo đơn hàng cho Khách hàng & Admin + cảnh báo nếu thuốc thiết yếu xuống dưới ngưỡng
+            $notifRepo = new NotificationRepository($pdo);
+            if ($customerId !== null && $customerId > 0) {
+                $notifRepo->create([
+                    'customer_id'   => $customerId,
+                    'shop_order_id' => $orderId,
+                    'audience'      => 'customer',
+                    'channel'       => 'zalo',
+                    'type'          => 'order',
+                    'title'         => "Đặt đơn hàng {$orderCode} thành công",
+                    'recipient'     => $customerPhone,
+                    'message'       => "Đơn mua {$quantity}x {$product['name']} (" . number_format($totalAmount, 0, ',', '.') . "đ) đã được PawNest tiếp nhận.",
+                    'target_url'    => '/ho-so.php?tab=orders',
+                    'status'        => 'sent',
+                ]);
+            }
+            $notifRepo->create([
+                'customer_id'   => $customerId,
+                'shop_order_id' => $orderId,
+                'audience'      => 'admin',
+                'channel'       => 'in_app',
+                'type'          => 'order',
+                'title'         => "Đơn hàng online mới {$orderCode}",
+                'recipient'     => 'Admin / Lễ tân',
+                'message'       => "{$customerName} ({$customerPhone}) đặt {$quantity}x {$product['name']} • " . number_format($totalAmount, 0, ',', '.') . 'đ.',
+                'target_url'    => '/admin/inventory.php',
+                'status'        => 'sent',
+            ]);
+
+            $chkStock = $pdo->prepare('SELECT name, stock_quantity, min_stock, unit, is_critical FROM products WHERE id = :pid LIMIT 1');
+            $chkStock->execute(['pid' => $productId]);
+            if ($pRow = $chkStock->fetch()) {
+                if ((int)$pRow['is_critical'] === 1 && (int)$pRow['stock_quantity'] <= (int)$pRow['min_stock']) {
+                    $notifRepo->create([
+                        'audience'   => 'admin',
+                        'channel'    => 'in_app',
+                        'type'       => 'stock_alert',
+                        'title'      => "Cảnh báo tồn thấp: {$pRow['name']}",
+                        'recipient'  => 'Admin',
+                        'message'    => "Thuốc/vật tư thiết yếu {$pRow['name']} chỉ còn {$pRow['stock_quantity']} {$pRow['unit']} (ngưỡng {$pRow['min_stock']}). Cần nhập bổ sung ngay!",
+                        'target_url' => '/admin/inventory.php',
+                        'status'     => 'sent',
+                    ]);
+                }
             }
 
             $pdo->commit();

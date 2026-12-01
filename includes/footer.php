@@ -98,7 +98,7 @@ require_once __DIR__ . '/functions.php';
   <!-- ========================================================================= -->
   <!-- MODAL ĐĂNG NHẬP / ĐĂNG KÝ TÀI KHOẢN KHÁCH HÀNG (FR-50, FR-51)              -->
   <!-- ========================================================================= -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+  <div id="auth-modal" class="hidden fixed inset-0 z-[990] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
     <div class="bg-white rounded-3xl w-full max-w-md p-6 sm:p-8 shadow-2xl relative border border-[#1a3d1a]/10 max-h-[90vh] overflow-y-auto">
       <button id="close-auth-modal" type="button" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center transition-colors cursor-pointer">
         ✕
@@ -118,7 +118,8 @@ require_once __DIR__ . '/functions.php';
           <a href="/ho-so.php" class="w-full py-2.5 rounded-xl bg-[#1a3d1a] hover:bg-[#2a5a2a] text-white text-xs font-bold text-center block shadow-sm">
             👤 Mở Hồ sơ Khách hàng Đầy đủ →
           </a>
-          <div class="grid grid-cols-3 gap-1.5 text-[11px] font-semibold">
+          <div class="grid grid-cols-2 gap-1.5 text-[11px] font-semibold">
+            <a href="/ho-so.php?tab=notifications" class="py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-[#E86A10] text-center">🔔 Thông báo</a>
             <a href="/ho-so.php?tab=pets" class="py-2 rounded-xl bg-[#EFFDF0] hover:bg-emerald-100 text-[#1a3d1a] text-center">🐾 Bé cưng</a>
             <a href="/ho-so.php?tab=appointments" class="py-2 rounded-xl bg-[#EFFDF0] hover:bg-emerald-100 text-[#1a3d1a] text-center">📅 Lịch hẹn</a>
             <a href="/ho-so.php?tab=orders" class="py-2 rounded-xl bg-[#EFFDF0] hover:bg-emerald-100 text-[#1a3d1a] text-center">🛍️ Đơn hàng</a>
@@ -204,9 +205,26 @@ require_once __DIR__ . '/functions.php';
     </a>
   </div>
 
-  <!-- JavaScript Tương tác chính & Đặt lịch (Mục 5.1) -->
-  <script src="/assets/js/main.js"></script>
-  <script src="/assets/js/booking.js"></script>
+  <!-- Đồng bộ phiên khách hàng & JavaScript Tương tác chính (Mục 5.1) -->
+  <?php
+  $serverCustomerData = !empty($_SESSION['customer_id']) ? [
+      'id'    => (int)$_SESSION['customer_id'],
+      'name'  => (string)($_SESSION['customer_name'] ?? 'Khách hàng'),
+      'phone' => (string)($_SESSION['customer_phone'] ?? ''),
+      'email' => (string)($_SESSION['customer_email'] ?? ''),
+  ] : null;
+  ?>
+  <script>
+    window.__PAWNEST_SERVER_CUSTOMER__ = <?= json_encode($serverCustomerData, JSON_UNESCAPED_UNICODE) ?>;
+    window.openPawAuthModal = window.openPawAuthModal || function(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      var modal = document.getElementById('auth-modal');
+      if (modal) modal.classList.remove('hidden');
+      return false;
+    };
+  </script>
+  <script src="/assets/js/main.js?v=<?= @filemtime(__DIR__ . '/../assets/js/main.js') ?: '1' ?>"></script>
+  <script src="/assets/js/booking.js?v=<?= @filemtime(__DIR__ . '/../assets/js/booking.js') ?: '1' ?>"></script>
 
   <!-- ============================================================ -->
   <!-- QR THANH TOÁN VIETQR — dùng chung cho index.php & dat-lich.php -->

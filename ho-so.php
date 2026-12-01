@@ -13,8 +13,10 @@ $active_menu = 'profile';
 
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/repository/CustomerRepository.php';
+require_once __DIR__ . '/repository/NotificationRepository.php';
 
 $custRepo = new CustomerRepository();
+$notifRepo = new NotificationRepository();
 $customerId = (int)($_SESSION['customer_id'] ?? 0);
 $customer = $customerId > 0 ? $custRepo->findById($customerId) : null;
 
@@ -27,7 +29,7 @@ if ($customer && isset($customer['is_active']) && (int)$customer['is_active'] ==
 }
 
 $activeTab = $_GET['tab'] ?? 'overview';
-if (!in_array($activeTab, ['overview', 'pets', 'appointments', 'orders', 'settings'], true)) {
+if (!in_array($activeTab, ['overview', 'notifications', 'pets', 'appointments', 'orders', 'settings'], true)) {
     $activeTab = 'overview';
 }
 
@@ -87,6 +89,22 @@ if ($customer && $_SERVER['REQUEST_METHOD'] === 'POST') {
             $content = (string)($_POST['content'] ?? '');
             $custRepo->submitReview($customerId, $appId, $rating, $content);
             $message = "Cảm ơn bạn đã gửi đánh giá cho lịch hẹn #{$appId}!";
+        } elseif ($action === 'mark_notif_read') {
+            $activeTab = 'notifications';
+            $nid = (int)($_POST['notification_id'] ?? 0);
+            if ($nid > 0 && $notifRepo->markAsReadForCustomer($nid, $customerId)) {
+                $message = 'Đã đánh dấu thông báo là đã đọc.';
+            }
+        } elseif ($action === 'mark_all_notifs_read') {
+            $activeTab = 'notifications';
+            $cnt = $notifRepo->markAllReadForCustomer($customerId);
+            $message = "Đã đánh dấu đã đọc {$cnt} thông báo.";
+        } elseif ($action === 'delete_notif') {
+            $activeTab = 'notifications';
+            $nid = (int)($_POST['notification_id'] ?? 0);
+            if ($nid > 0 && $notifRepo->deleteForCustomer($nid, $customerId)) {
+                $message = 'Đã xóa thông báo khỏi hộp thư của bạn.';
+            }
         }
     } catch (Throwable $e) {
         $message = $e->getMessage();
@@ -214,7 +232,11 @@ $csrfToken = csrf_token();
           });
           const data = await res.json();
           if (data.success) {
-            localStorage.setItem('pawnest_customer', JSON.stringify(data.customer));
+            try {
+              if (data.customer && typeof data.customer === 'object') {
+                localStorage.setItem('pawnest_customer', JSON.stringify(data.customer));
+              }
+            } catch (e) {}
             window.location.href = '/ho-so.php';
           } else {
             alertEl.className = 'p-3 rounded-xl mb-4 text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
@@ -246,7 +268,11 @@ $csrfToken = csrf_token();
           });
           const data = await res.json();
           if (data.success) {
-            localStorage.setItem('pawnest_customer', JSON.stringify(data.customer));
+            try {
+              if (data.customer && typeof data.customer === 'object') {
+                localStorage.setItem('pawnest_customer', JSON.stringify(data.customer));
+              }
+            } catch (e) {}
             window.location.href = '/ho-so.php';
           } else {
             alertEl.className = 'p-3 rounded-xl mb-4 text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
@@ -263,10 +289,18 @@ $csrfToken = csrf_token();
 
   <?php else:
     // ĐÃ ĐĂNG NHẬP: NẠP TOÀN BỘ DỮ LIỆU HỒ SƠ KHÁCH HÀNG
-    $pets         = $custRepo->getPets($customerId);
-    $appointments = $custRepo->getAppointments($customerId);
-    $orders       = $custRepo->getShopOrders((string)$customer['phone'], $customerId);
-    $activePromos = $custRepo->getActivePromos();
+    $pets            = $custRepo->getPets($customerId);
+    $appointments    = $custRepo->getAppointments($customerId);
+    $orders          = $custRepo->getShopOrders((string)$customer['phone'], $customerId);
+    $activePromos    = $custRepo->getActivePromos();
+    $unreadNotifs    = $notifRepo->countUnreadForCustomer($customerId);
+    $notifFilter     = $_GET['nfilter'] ?? 'all';
+    $allCustNotifs   = $notifRepo->findForCustomer(
+        $customerId,
+        80,
+        $notifFilter === 'unread',
+        in_array($notifFilter, ['appointments', 'orders', 'promo'], true) ? $notifFilter : null
+    );
 
     $upcomingApps = count(array_filter($appointments, fn($a) => in_array($a['status'], ['pending', 'confirmed'], true)));
     $totalSpentApps = array_sum(array_map(
@@ -283,12 +317,14 @@ $csrfToken = csrf_token();
   ?>
     <!-- Đồng bộ tên & thông tin mới nhất vào localStorage cho Header -->
     <script>
-      localStorage.setItem('pawnest_customer', <?= json_encode([
-          'id'    => (int)$customer['id'],
-          'name'  => $customer['full_name'],
-          'phone' => $customer['phone'],
-          'email' => $customer['email'] ?? ''
-      ], JSON_UNESCAPED_UNICODE) ?>);
+      try {
+        localStorage.setItem('pawnest_customer', JSON.stringify(<?= json_encode([
+            'id'    => (int)$customer['id'],
+            'name'  => $customer['full_name'],
+            'phone' => $customer['phone'],
+            'email' => $customer['email'] ?? ''
+        ], JSON_UNESCAPED_UNICODE) ?>));
+      } catch (e) {}
     </script>
 
     <!-- Header Profile Banner -->
@@ -370,11 +406,12 @@ $csrfToken = csrf_token();
     <div class="flex flex-wrap items-center gap-2 mb-6 bg-white/80 p-2 rounded-2xl border border-[#1a3d1a]/10 shadow-2xs">
       <?php
         $tabs = [
-            'overview'     => '🏠 Tổng quan & Voucher',
-            'pets'         => '🐾 Bé cưng (' . count($pets) . ')',
-            'appointments' => '📅 Lịch hẹn (' . count($appointments) . ')',
-            'orders'       => '🛍️ Đơn hàng (' . count($orders) . ')',
-            'settings'     => '⚙️ Thông tin & Mật khẩu',
+            'overview'      => '🏠 Tổng quan & Voucher',
+            'notifications' => '🔔 Thông báo' . ($unreadNotifs > 0 ? " ({$unreadNotifs})" : ''),
+            'pets'          => '🐾 Bé cưng (' . count($pets) . ')',
+            'appointments'  => '📅 Lịch hẹn (' . count($appointments) . ')',
+            'orders'        => '🛍️ Đơn hàng (' . count($orders) . ')',
+            'settings'      => '⚙️ Thông tin & Mật khẩu',
         ];
         foreach ($tabs as $tKey => $tLabel):
           $isCurr = $activeTab === $tKey;
@@ -389,6 +426,41 @@ $csrfToken = csrf_token();
     <?php if ($activeTab === 'overview'): ?>
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2 space-y-6">
+          <!-- Thông báo mới nhất -->
+          <div class="clay-card p-6 bg-white">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base font-bold text-[#1a3d1a]">
+                🔔 Thông báo gần đây
+                <?php if ($unreadNotifs > 0): ?>
+                  <span class="ml-1.5 px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold"><?= $unreadNotifs ?> mới</span>
+                <?php endif; ?>
+              </h2>
+              <a href="?tab=notifications" class="text-xs font-bold text-[#E86A10] hover:underline">Mở hộp thư →</a>
+            </div>
+            <?php $overviewNotifs = $notifFilter === 'all' ? array_slice($allCustNotifs, 0, 3) : array_slice($notifRepo->findForCustomer($customerId, 3), 0, 3); ?>
+            <?php if (empty($overviewNotifs)): ?>
+              <p class="text-xs text-gray-400 italic">Bạn chưa có thông báo nào.</p>
+            <?php else: ?>
+              <div class="space-y-2.5">
+                <?php foreach ($overviewNotifs as $nf): ?>
+                  <a href="<?= e($nf['target_url'] ?: '?tab=notifications') ?>" class="block p-3 rounded-2xl border transition-all <?= !$nf['is_read'] ? 'bg-[#EFFDF0] border-emerald-200' : 'bg-gray-50/70 border-gray-100 hover:bg-gray-50' ?>">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span><?= e($nf['icon']) ?></span>
+                        <span class="font-bold text-xs text-[#1a3d1a]"><?= e($nf['title']) ?></span>
+                        <?php if (!$nf['is_read']): ?>
+                          <span class="w-2 h-2 rounded-full bg-[#E86A10]"></span>
+                        <?php endif; ?>
+                      </div>
+                      <span class="text-[10px] text-gray-400 shrink-0"><?= e($nf['relative_time']) ?></span>
+                    </div>
+                    <p class="text-[11px] text-gray-600 mt-1 line-clamp-2"><?= e($nf['message'] ?? '') ?></p>
+                  </a>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+          </div>
+
           <!-- Lịch hẹn gần nhất -->
           <div class="clay-card p-6 bg-white">
             <div class="flex items-center justify-between mb-4">
@@ -494,7 +566,120 @@ $csrfToken = csrf_token();
         </div>
       </div>
 
-    <!-- ==================== TAB 2: QUẢN LÝ BÉ CƯNG ==================== -->
+    <!-- ==================== TAB 2: TRUNG TÂM THÔNG BÁO ==================== -->
+    <?php elseif ($activeTab === 'notifications'): ?>
+      <div class="clay-card p-6 bg-white space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-[#1a3d1a]">
+              🔔 Trung Tâm Thông Báo
+              <?php if ($unreadNotifs > 0): ?>
+                <span class="ml-1.5 px-2.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-extrabold"><?= $unreadNotifs ?> chưa đọc</span>
+              <?php endif; ?>
+            </h2>
+            <p class="text-xs text-gray-500">Theo dõi lịch hẹn khám & spa, xác nhận thanh toán VietQR, đơn hàng cửa hàng và ưu đãi thành viên.</p>
+          </div>
+          <?php if ($unreadNotifs > 0): ?>
+            <form method="POST" action="?tab=notifications">
+              <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+              <input type="hidden" name="action" value="mark_all_notifs_read">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#1a3d1a] hover:bg-[#2a5a2a] text-white text-xs font-bold cursor-pointer shadow-xs">
+                ✓ Đánh dấu tất cả đã đọc
+              </button>
+            </form>
+          <?php endif; ?>
+        </div>
+
+        <!-- Bộ lọc thông báo -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <?php
+            $nFilters = [
+                'all'          => 'Tất cả',
+                'unread'       => 'Chưa đọc (' . $unreadNotifs . ')',
+                'appointments' => '📅 Lịch hẹn & Nhắc lịch',
+                'orders'       => '🛍️ Đơn hàng & Thanh toán',
+                'promo'        => '🎟️ Ưu đãi & Hệ thống',
+            ];
+            foreach ($nFilters as $nfKey => $nfLabel):
+              $nfActive = ($notifFilter === $nfKey);
+          ?>
+            <a href="?tab=notifications&nfilter=<?= $nfKey ?>" class="px-3.5 py-1.5 rounded-full font-semibold transition-all <?= $nfActive ? 'bg-[#E86A10] text-white shadow-xs' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' ?>">
+              <?= e($nfLabel) ?>
+            </a>
+          <?php endforeach; ?>
+        </div>
+
+        <?php if (empty($allCustNotifs)): ?>
+          <div class="text-center py-12 text-gray-400">
+            <div class="text-4xl mb-2">📭</div>
+            <p class="text-sm font-semibold">Không có thông báo nào trong mục này.</p>
+          </div>
+        <?php else: ?>
+          <div class="space-y-3">
+            <?php foreach ($allCustNotifs as $nf):
+              $isUnread = ((int)$nf['is_read'] === 0);
+            ?>
+              <div class="p-4 sm:p-5 rounded-3xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 <?= $isUnread ? 'bg-[#EFFDF0]/85 border-emerald-300 shadow-xs' : 'bg-white border-gray-200' ?>">
+                <div class="flex items-start gap-3.5 flex-1">
+                  <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0 <?= $isUnread ? 'bg-white border-2 border-emerald-200 shadow-2xs' : 'bg-gray-100' ?>">
+                    <?= e($nf['icon']) ?>
+                  </div>
+                  <div class="space-y-1 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 class="font-bold text-sm text-[#1a3d1a]"><?= e($nf['title']) ?></h3>
+                      <?php if ($isUnread): ?>
+                        <span class="px-2 py-0.5 rounded-full bg-[#E86A10] text-white text-[10px] font-bold">Mới</span>
+                      <?php endif; ?>
+                      <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[10px] font-semibold"><?= e($nf['type_label']) ?></span>
+                      <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold uppercase"><?= e($nf['channel']) ?></span>
+                    </div>
+                    <p class="text-xs text-gray-700 leading-relaxed"><?= e($nf['message'] ?? '') ?></p>
+                    <div class="flex flex-wrap items-center gap-3 text-[11px] text-gray-400 pt-0.5">
+                      <span>🕒 <?= e($nf['relative_time']) ?> (<?= date('H:i d/m/Y', strtotime((string)$nf['sent_at'])) ?>)</span>
+                      <?php if (!empty($nf['pet_name'])): ?>
+                        <span>• 🐾 Bé <?= e($nf['pet_name']) ?></span>
+                      <?php endif; ?>
+                      <?php if (!empty($nf['order_code'])): ?>
+                        <span>• 📦 Mã đơn <?= e($nf['order_code']) ?></span>
+                      <?php endif; ?>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap sm:flex-col items-end gap-2 shrink-0">
+                  <?php if (!empty($nf['target_url']) && $nf['target_url'] !== '/ho-so.php?tab=notifications'): ?>
+                    <a href="<?= e($nf['target_url']) ?>" class="px-3 py-1.5 rounded-xl bg-[#1a3d1a] hover:bg-[#2a5a2a] text-white text-[11px] font-bold">
+                      Xem chi tiết →
+                    </a>
+                  <?php endif; ?>
+                  <div class="flex items-center gap-1.5">
+                    <?php if ($isUnread): ?>
+                      <form method="POST" action="?tab=notifications&nfilter=<?= e($notifFilter) ?>">
+                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                        <input type="hidden" name="action" value="mark_notif_read">
+                        <input type="hidden" name="notification_id" value="<?= (int)$nf['id'] ?>">
+                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-[#1a3d1a] text-[11px] font-bold cursor-pointer">
+                          ✓ Đã đọc
+                        </button>
+                      </form>
+                    <?php endif; ?>
+                    <form method="POST" action="?tab=notifications&nfilter=<?= e($notifFilter) ?>" onsubmit="return confirm('Xóa thông báo này?');">
+                      <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                      <input type="hidden" name="action" value="delete_notif">
+                      <input type="hidden" name="notification_id" value="<?= (int)$nf['id'] ?>">
+                      <button type="submit" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-red-50 text-red-600 text-[11px] font-semibold cursor-pointer">
+                        Xóa
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
+      </div>
+
+    <!-- ==================== TAB 3: QUẢN LÝ BÉ CƯNG ==================== -->
     <?php elseif ($activeTab === 'pets'): ?>
       <div class="clay-card p-6 bg-white">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-6">

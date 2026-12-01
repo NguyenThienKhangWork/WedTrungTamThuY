@@ -76,8 +76,8 @@ $active_menu = $active_menu ?? 'home';
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <!-- CSS Thiết kế Claymorphism & Animation 3D (Mục 4.1, 4.6) -->
-  <link rel="stylesheet" href="/assets/css/style.css" />
-  <link rel="stylesheet" href="/assets/css/clay.css" />
+  <link rel="stylesheet" href="/assets/css/style.css?v=<?= @filemtime(__DIR__ . '/../assets/css/style.css') ?: '1' ?>" />
+  <link rel="stylesheet" href="/assets/css/clay.css?v=<?= @filemtime(__DIR__ . '/../assets/css/clay.css') ?: '1' ?>" />
 </head>
 <body class="bg-[#EFFDF0] text-[#1a3d1a] antialiased overflow-x-hidden m-0 p-0 selection:bg-[#E86A10] selection:text-white">
 
@@ -114,12 +114,60 @@ $active_menu = $active_menu ?? 'home';
 
     <!-- Right Actions -->
     <div class="flex items-center gap-2 sm:gap-3">
-      <?php $isCustLoggedIn = !empty($_SESSION['customer_id']); ?>
+      <?php
+        $isCustLoggedIn = !empty($_SESSION['customer_id']);
+        $custUnreadCount = 0;
+        if ($isCustLoggedIn) {
+            try {
+                require_once __DIR__ . '/../repository/NotificationRepository.php';
+                $custUnreadCount = (new NotificationRepository())->countUnreadForCustomer((int)$_SESSION['customer_id']);
+            } catch (Throwable $e) {
+                $custUnreadCount = 0;
+            }
+        }
+      ?>
+      <!-- Chuông Thông báo Khách hàng -->
+      <div id="nav-notif-wrap" class="relative <?= $isCustLoggedIn ? 'inline-flex' : 'hidden' ?>">
+        <button
+          id="btn-nav-notif"
+          type="button"
+          onclick="return window.togglePawNotifMenu ? window.togglePawNotifMenu(event) : false;"
+          class="relative w-8 h-8 rounded-full bg-white/90 hover:bg-white border border-[#1a3d1a]/15 flex items-center justify-center text-[#1a3d1a] shadow-2xs transition-all cursor-pointer shrink-0"
+          title="Thông báo của bạn"
+        >
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span id="nav-notif-badge" class="<?= $custUnreadCount > 0 ? 'flex' : 'hidden' ?> absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-extrabold items-center justify-center shadow-xs">
+            <?= $custUnreadCount > 9 ? '9+' : $custUnreadCount ?>
+          </span>
+        </button>
+
+        <!-- Dropdown Thông báo Khách hàng -->
+        <div id="nav-notif-dropdown" class="hidden fixed sm:absolute right-3 sm:right-0 top-16 sm:top-10 w-[calc(100vw-24px)] sm:w-[370px] bg-white rounded-3xl shadow-2xl border border-[#1a3d1a]/15 z-[960] overflow-hidden">
+          <div class="px-4 py-3 bg-[#EFFDF0] border-b border-emerald-100 flex items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-extrabold text-[#1a3d1a]">🔔 Thông báo của bạn</h4>
+              <p class="text-[10px] text-gray-500" id="nav-notif-sub">Cập nhật lịch hẹn, đơn hàng & ưu đãi</p>
+            </div>
+            <button id="btn-notif-read-all" type="button" class="text-[11px] font-bold text-[#E86A10] hover:underline cursor-pointer shrink-0">
+              Đọc tất cả
+            </button>
+          </div>
+          <div id="nav-notif-list" class="max-h-[340px] overflow-y-auto divide-y divide-gray-100 text-xs">
+            <div class="p-6 text-center text-gray-400">Đang tải thông báo...</div>
+          </div>
+          <div class="px-4 py-2.5 bg-gray-50 border-t border-gray-100 text-center">
+            <a href="/ho-so.php?tab=notifications" class="text-[11px] font-bold text-[#1a3d1a] hover:text-[#E86A10]">
+              Xem tất cả thông báo →
+            </a>
+          </div>
+        </div>
+      </div>
+
       <!-- Link nhanh Hồ sơ Khách hàng khi đã đăng nhập -->
       <a
         id="nav-profile-link"
         href="/ho-so.php"
-        class="<?= $isCustLoggedIn ? 'inline-flex' : 'hidden' ?> items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold <?= $active_menu === 'profile' ? 'bg-[#1a3d1a] text-white' : 'bg-emerald-50 text-[#1a3d1a] hover:bg-emerald-100 border border-emerald-200' ?> shadow-2xs transition-all"
+        class="<?= $isCustLoggedIn ? 'inline-flex' : 'hidden' ?> items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 <?= $active_menu === 'profile' ? 'bg-[#1a3d1a] text-white' : 'bg-emerald-50 text-[#1a3d1a] hover:bg-emerald-100 border border-emerald-200' ?> shadow-2xs transition-all"
         title="Mở Hồ sơ Khách hàng & Bé cưng"
       >
         <span>🐾</span>
@@ -130,17 +178,18 @@ $active_menu = $active_menu ?? 'home';
       <button
         id="btn-auth-modal"
         type="button"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[#1a3d1a] bg-white/80 hover:bg-white border border-[#1a3d1a]/15 shadow-2xs transition-all cursor-pointer"
+        onclick="return window.openPawAuthModal ? window.openPawAuthModal(event) : false;"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 text-[#1a3d1a] bg-white/80 hover:bg-white border border-[#1a3d1a]/15 shadow-2xs transition-all cursor-pointer"
         title="Tài khoản khách hàng"
       >
-        <i data-lucide="user" class="w-3.5 h-3.5"></i>
+        <i data-lucide="user" class="w-3.5 h-3.5 shrink-0"></i>
         <span id="nav-user-label"><?= $isCustLoggedIn ? e($_SESSION['customer_name'] ?? 'Tài khoản') : 'Đăng nhập' ?></span>
       </button>
 
       <!-- Nút Đặt lịch hẹn cố định (FR-02) -->
       <a
         href="/dat-lich.php"
-        class="bg-[#E86A10] hover:bg-[#d45e0d] text-white px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-bold shadow-sm hover:shadow transition-all flex items-center gap-1.5"
+        class="bg-[#E86A10] hover:bg-[#d45e0d] text-white px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 shadow-sm hover:shadow transition-all flex items-center gap-1.5"
       >
         <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
         <span>Đặt lịch</span>
