@@ -41,13 +41,15 @@ if (!defined('OPENROUTER_API_KEY')) {
 if (!defined('OPENROUTER_MODEL')) define('OPENROUTER_MODEL', 'deepseek/deepseek-chat');
 if (!defined('OPENROUTER_FALLBACK_MODEL')) define('OPENROUTER_FALLBACK_MODEL', 'meta-llama/llama-3.3-70b-instruct');
 
-// Cấu hình bảo mật Session
+// Cấu hình bảo mật Session (nhận diện đúng HTTPS sau Reverse Proxy của Render)
 if (session_status() === PHP_SESSION_NONE) {
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
     session_set_cookie_params([
         'lifetime' => 86400 * 7,
         'path'     => '/',
         'domain'   => '',
-        'secure'   => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on',
+        'secure'   => $isHttps,
         'httponly' => true,
         'samesite' => 'Lax'
     ]);
